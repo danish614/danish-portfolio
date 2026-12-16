@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smile Mender Dental & Aesthetics | Satellite Town, Gujranwala</title>
+<meta name="description" content="Smile Mender Dental & Aesthetics, Satellite Town Gujranwala. Root canal, smile aesthetics, crowns & bridges and dental implants by Dr. Zain Saleem (BDS, INBDE US). Book your appointment on WhatsApp.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=Noto+Nastaliq+Urdu:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0f2a3a; --muted:#5b7080; --teal:#0e7c86; --teal-d:#0a5f67;
+    --mint:#e6f4f2; --cream:#fbf8f3; --line:#dfe8ea; --gold:#e0a63a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--cream);line-height:1.6;overflow-x:hidden}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 22px}
+
+  /* Urdu mode */
+  html[lang="ur"] body{font-family:"Noto Nastaliq Urdu",Inter,serif;line-height:2.1}
+  html[lang="ur"] h1,html[lang="ur"] h2,html[lang="ur"] h3,html[lang="ur"] .logo{font-family:"Noto Nastaliq Urdu",serif;line-height:1.9}
+  html[lang="ur"] h1{font-size:42px}
+  html[lang="ur"] .eyebrow{letter-spacing:0;text-transform:none;font-size:15px}
+  html[lang="ur"] .ltr{direction:ltr;unicode-bidi:isolate}
+
+  .sample-bar{background:#0f2a3a;color:#cfe3e6;font:13px Inter,sans-serif;text-align:center;padding:8px 14px}
+  .sample-bar b{color:#fff}
+
+  header{position:sticky;top:0;z-index:20;background:rgba(251,248,243,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:68px;gap:14px}
+  .logo{display:flex;align-items:center;gap:10px;font-family:Fraunces,serif;font-weight:600;font-size:20px;line-height:1.2}
+  .logo small{display:block;font-family:Inter;font-weight:500;font-size:11px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+  .nav ul{display:flex;gap:26px;list-style:none;font-size:15px;color:var(--muted)}
+  .nav ul a:hover{color:var(--teal)}
+  .nav-right{display:flex;align-items:center;gap:10px}
+  .lang{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font:600 14px Inter,sans-serif;color:var(--ink);cursor:pointer}
+  .lang:hover{border-color:var(--teal);color:var(--teal)}
+  .btn{display:inline-flex;align-items:center;gap:8px;background:var(--teal);color:#fff;padding:12px 20px;border-radius:999px;font-weight:600;font-size:15px;border:0;cursor:pointer;transition:.2s;font-family:inherit}
+  .btn:hover{background:var(--teal-d);transform:translateY(-1px)}
+  .btn.ghost{background:transparent;color:var(--teal);border:1.5px solid var(--teal)}
+  .btn.ghost:hover{background:var(--mint)}
+
+  /* ===== SCROLL STORY ===== */
+  .story{position:relative;height:560vh;background:radial-gradient(circle at 50% 45%,#ffffff 0,#eef7f5 38%,#fbf8f3 75%)}
+  .sticky{position:sticky;top:0;height:100vh;overflow:hidden}
+  #tooth3d{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
+  .glow{position:absolute;left:50%;top:52%;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;background:radial-gradient(circle,rgba(14,124,134,.12),rgba(14,124,134,0) 65%);transition:background .6s}
+  .fallback{position:absolute;left:50%;top:50%;width:260px;margin:-120px 0 0 -130px;display:none}
+  .story.no3d .fallback{display:block}
+
+  .chapters{position:absolute;left:4vw;top:50%;transform:translateY(-50%);list-style:none;z-index:3}
+  .chapters li{display:flex;align-items:center;gap:12px;margin:14px 0;font:600 11px Inter,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#9fb0b8;cursor:pointer;transition:.35s}
+  .chapters li:before{content:"";width:22px;height:1.5px;background:currentColor;transition:.35s}
+  .chapters li.on{color:var(--ink)}
+  .chapters li.on:before{width:48px;background:var(--gold)}
+  html[lang="ur"] .chapters li{letter-spacing:0;font:600 14px "Noto Nastaliq Urdu",serif;text-transform:none}
+  html[lang="ur"] .chapters{left:auto;right:4vw}
+
+  .panel{position:absolute;right:6vw;top:50%;width:min(400px,34vw);transform:translateY(-40%);opacity:0;pointer-events:none;transition:opacity .5s ease,transform .6s ease;z-index:3}
+  .panel.on{opacity:1;transform:translateY(-50%);pointer-events:auto}
+  html[lang="ur"] .panel{right:auto;left:6vw}
+  .panel .num{font:600 12px Inter,sans-serif;letter-spacing:.22em;color:var(--teal);text-transform:uppercase}
+  .panel h2{font-size:44px;margin:12px 0 14px}
+  .panel h2 em{font-style:italic;color:var(--teal)}
+  .panel p{color:var(--muted);font-size:16.5px}
+  .panel .tag{display:inline-flex;align-items:center;gap:8px;margin-top:18px;font-weight:600;color:var(--teal);border-bottom:1.5px solid var(--teal);padding-bottom:2px}
+
+  .intro{position:absolute;top:7vh;left:0;right:0;text-align:center;z-index:3;transition:opacity .5s,transform .6s}
+  .intro.off{opacity:0;transform:translateY(-30px);pointer-events:none}
+  .intro .kick{font:600 12px Inter,sans-serif;letter-spacing:.3em;color:var(--muted);text-transform:uppercase}
+  .intro h1{font-size:64px;margin:8px 0 4px;letter-spacing:-.01em}
+  .intro .pill{margin-top:6px}
+  .intro-bottom{position:absolute;bottom:7vh;left:0;right:0;text-align:center;z-index:3;transition:opacity .5s}
+  .intro-bottom.off{opacity:0;pointer-events:none}
+  .intro-bottom .cta{justify-content:center;margin-top:0}
+  .scrollhint{margin-top:16px;font:600 11px Inter,sans-serif;letter-spacing:.3em;color:#9fb0b8;text-transform:uppercase}
+  .scrollhint i{display:block;width:1.5px;height:28px;margin:8px auto 0;background:linear-gradient(var(--teal),transparent);animation:drip 1.8s infinite}
+  @keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+  .progress{position:absolute;left:0;bottom:0;height:3px;background:var(--teal);z-index:4;width:0}
+  .float{position:absolute;background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 14px;font-size:13px;box-shadow:0 10px 25px -12px rgba(15,42,58,.3);z-index:3;transition:opacity .5s}
+  .float b{display:block;font-size:15px}
+  .float.off{opacity:0}
+  .f1{left:6vw;bottom:12vh}.f2{right:6vw;bottom:12vh}
+
+  .how{background:#fff}
+  section{padding:80px 0}
+  .eyebrow{color:var(--teal);font-weight:600;font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+  h2{font-family:Fraunces,serif;font-weight:600;font-size:38px;line-height:1.15;margin:10px 0 14px}
+  .sub{color:var(--muted);max-width:560px}
+
+  .services{background:#fff}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:40px}
+  .svc{border:1px solid var(--line);border-radius:20px;padding:26px 22px;background:var(--cream);transition:.3s}
+  .svc:hover{transform:translateY(-6px);border-color:var(--teal);background:#fff;box-shadow:0 20px 40px -24px rgba(14,124,134,.5)}
+  .ico{width:48px;height:48px;border-radius:14px;background:var(--mint);display:grid;place-items:center;margin-bottom:16px}
+  .svc h3{font-size:18px;margin-bottom:6px}
+  .svc p{font-size:14.5px;color:var(--muted)}
+
+  /* steps */
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:36px;counter-reset:s}
+  .step{background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px;position:relative}
+  .step:before{counter-increment:s;content:counter(s);position:absolute;top:-16px;left:22px;width:34px;height:34px;border-radius:50%;background:var(--teal);color:#fff;font:600 15px Inter;display:grid;place-items:center;box-shadow:0 0 0 6px var(--cream)}
+  html[lang="ur"] .step:before{left:auto;right:22px}
+  .step h3{font-size:17px;margin:8px 0 4px}
+  .step p{font-size:14.5px;color:var(--muted)}
+
+  .doctor{background:#fff}
+  .doctor .wrap{display:grid;grid-template-columns:.8fr 1.2fr;gap:56px;align-items:center}
+  .doc-photo{aspect-ratio:4/5;border-radius:28px;background:linear-gradient(160deg,#d9efec,#a9d6d1);position:relative;overflow:hidden}
+  .doc-photo svg{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:88%;height:auto}
+  .doc-photo span{position:absolute;top:16px;left:16px;right:16px;background:rgba(255,255,255,.88);font:500 12px Inter,sans-serif;color:var(--muted);padding:8px 12px;border-radius:10px;text-align:center}
+  .creds{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 24px}
+  .creds span{background:var(--mint);color:var(--teal-d);font:600 13px Inter,sans-serif;padding:6px 12px;border-radius:999px}
+  .checks{list-style:none;display:grid;gap:10px}
+  .checks li{display:flex;gap:10px;align-items:flex-start}
+  .checks li:before{content:"✓";color:#fff;background:var(--teal);width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;flex:none;margin-top:4px}
+
+  .book{background:var(--ink);color:#fff}
+  .book .wrap{display:grid;grid-template-columns:1fr 1fr;gap:50px}
+  .book .sub{color:#a9c0c8}
+  .book .eyebrow{color:#7fd3cc}
+  form{background:#fff;color:var(--ink);border-radius:24px;padding:30px;display:grid;gap:14px}
+  label{font-size:13px;font-weight:600;color:var(--muted)}
+  input,select,textarea{width:100%;margin-top:6px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font:15px Inter,sans-serif;background:var(--cream)}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--teal);border-color:transparent}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  form .btn{justify-content:center;margin-top:6px;padding:14px}
+  .note{font-size:12.5px;color:var(--muted);text-align:center}
+  .info{display:grid;gap:18px;margin-top:30px}
+  .info>div{display:flex;gap:14px;align-items:flex-start}
+  .info>div>div{flex:1}
+  .info b{display:block}
+  .info .ic{width:42px;height:42px;border-radius:12px;background:rgba(127,211,204,.15);display:grid;place-items:center;flex:none}
+  .hours{width:100%;border-collapse:collapse;margin-top:6px;font-size:14.5px;color:#cfe0e4}
+  .hours td{padding:3px 0}.hours td:last-child{text-align:end;color:#fff}
+
+  .map{padding:0;height:340px;background:#dfe8ea}
+  .map iframe{width:100%;height:100%;border:0;filter:grayscale(.25)}
+
+  footer{background:#0b2130;color:#8fa8b2;font:14px Inter,sans-serif;padding:30px 0}
+  footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+  .wa{position:fixed;right:20px;bottom:20px;width:58px;height:58px;border-radius:50%;background:#25d366;display:grid;place-items:center;box-shadow:0 12px 30px -8px rgba(0,0,0,.4);z-index:30;animation:pulse 2.6s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(37,211,102,.55)}70%{box-shadow:0 0 0 16px rgba(37,211,102,0)}100%{box-shadow:0 0 0 0 rgba(37,211,102,0)}}
+
+  .reveal{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s ease}
+  .reveal.in{opacity:1;transform:none}
+  @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.float,.wa,.stage .shadow{animation:none}}
+
+  @media(max-width:900px){
+    .story{height:600vh}
+    .chapters{display:none}
+    .panel,.panel.on{left:16px;right:16px;width:auto;top:auto;bottom:92px;transform:none;background:rgba(255,255,255,.9);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:20px;padding:18px 18px 16px}
+    .panel{transform:translateY(20px)}
+    html[lang="ur"] .panel{left:16px;right:16px}
+    .panel h2{font-size:26px;margin:6px 0 8px}
+    .panel p{font-size:14.5px}
+    .intro{top:7vh}
+    .intro h1{font-size:46px}
+    .f1,.f2{display:none}
+    .intro-bottom{bottom:90px}
+    .intro-bottom .btn{padding:10px 14px;font-size:14px}
+    .intro .kick{font-size:10px;letter-spacing:.2em;padding:0 16px}
+
+    .nav ul{display:none}
+    .hero .wrap,.doctor .wrap,.book .wrap{grid-template-columns:1fr}
+    h1{font-size:38px} h2{font-size:30px}
+    html[lang="ur"] h1{font-size:32px}
+    .grid{grid-template-columns:1fr 1fr}
+    .steps{grid-template-columns:1fr;gap:28px}
+    .stage{height:360px}
+    section{padding:60px 0}
+  }
+  @media(max-width:520px){
+    .grid{grid-template-columns:1fr}
+    .row{grid-template-columns:1fr}
+    .nav .btn{display:none}
+    .stage .ring{width:260px;height:260px;margin:-130px 0 0 -130px}
+  }
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+
+<div class="sample-bar"><b>Sample design</b> prepared by AutoServe Tech for Smile Mender. Not the clinic's official website.</div>
+
+<header>
+  <div class="wrap nav">
+    <a href="#" class="logo">
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#0e7c86"/><path d="M12 15c0-3 2.5-5 5-4.3 1.3.4 2 .9 3 .9s1.7-.5 3-.9c2.5-.7 5 1.3 5 4.3 0 4-1.2 6.3-2 9.5-.5 2-1 4.5-2.3 4.5-1.6 0-1.4-5-3.7-5s-2.1 5-3.7 5c-1.3 0-1.8-2.5-2.3-4.5-.8-3.2-2-5.5-2-9.5z" fill="#fff"/></svg>
+      <span>Smile Mender<small>Dental &amp; Aesthetics</small></span>
+    </a>
+    <ul>
+      <li><a href="#story" data-i="nav1">Services</a></li>
+      <li><a href="#doctor" data-i="nav2">Doctor</a></li>
+      <li><a href="#book" data-i="nav3">Timings</a></li>
+      <li><a href="#location" data-i="nav4">Location</a></li>
+    </ul>
+    <div class="nav-right">
+      <button class="lang" id="langBtn" type="button">اردو</button>
+      <a href="#book" class="btn" data-i="bookBtn">Book Appointment</a>
+    </div>
+  </div>
+</header>
+
+<section class="story" id="story">
+  <div class="sticky">
+    <div class="glow" id="glow"></div>
+    <canvas id="tooth3d" aria-label="3D tooth"></canvas>
+    <svg class="fallback" viewBox="0 0 300 260" aria-hidden="true">
+      <path d="M95 95c0-22 18-36 37-31 9 3 12 6 18 6s9-3 18-6c19-5 37 9 37 31 0 29-9 46-15 69-4 15-8 33-17 33-12 0-10-37-23-37s-11 37-23 37c-9 0-13-18-17-33-6-23-15-40-15-69z" fill="#fff" stroke="#0e7c86" stroke-width="4"/>
+    </svg>
+
+    <ul class="chapters" id="chapters">
+      <li data-c="0" class="on"><span data-i="ch0">Overture</span></li>
+      <li data-c="1"><span data-i="ch1">Enamel</span></li>
+      <li data-c="2"><span data-i="ch2">Inside the tooth</span></li>
+      <li data-c="3"><span data-i="ch3">The crown</span></li>
+      <li data-c="4"><span data-i="ch4">The implant</span></li>
+    </ul>
+
+    <div class="intro" id="intro">
+      <div class="kick" data-i="kick">Dental &amp; Aesthetics · Satellite Town, Gujranwala</div>
+      <h1>Smile Mender</h1>
+      <span class="pill"><span class="stars">★★★★★</span> <span data-i="rating">4.9 rating on Google</span></span>
+    </div>
+    <div class="intro-bottom" id="introBottom">
+      <div class="cta">
+        <a href="#book" class="btn">📅 <span data-i="ctaWa">Book on WhatsApp</span></a>
+        <a href="tel:+923083735588" class="btn ghost">📞 <span class="ltr">0308-3735588</span></a>
+      </div>
+      <div class="scrollhint"><span data-i="scroll">Scroll to look inside a tooth</span><i></i></div>
+    </div>
+    <div class="float f1" id="f1"><b data-i="weekdays">Week days</b><span class="ltr">10:00 am – 10:00 pm</span></div>
+    <div class="float f2" id="f2"><b data-i="friday">Friday</b><span class="ltr">3:00 pm – 10:00 pm</span></div>
+
+    <div class="panel" data-p="1">
+      <div class="num">02 · <span data-i="p1k">Smile Aesthetics</span></div>
+      <h2 data-i="p1h">The <em>enamel</em>, your smile's first impression.</h2>
+      <p data-i="p1p">Enamel is the hardest substance in the human body, and it is what people see when you smile. Whitening, shaping and smile design bring back its natural shine.</p>
+      <a href="#book" class="tag" data-i="p1t">Book a smile consultation →</a>
+    </div>
+    <div class="panel" data-p="2">
+      <div class="num">03 · <span data-i="p2k">Root Canal Treatment</span></div>
+      <h2 data-i="p2h">Inside lives the <em>pulp</em>.</h2>
+      <p data-i="p2p">Deep inside every tooth are nerves and blood vessels. When this pulp gets infected it causes severe pain. A root canal gently removes the infection, cleans and seals the canals, and saves your natural tooth.</p>
+      <a href="#book" class="tag" data-i="p2t">Tooth pain? Book today →</a>
+    </div>
+    <div class="panel" data-p="3">
+      <div class="num">04 · <span data-i="p3k">Crown &amp; Bridge</span></div>
+      <h2 data-i="p3h">A <em>crown</em> that protects.</h2>
+      <p data-i="p3p">When a tooth is broken or weakened, a custom-made crown covers it like a cap, restoring its shape, strength and look. Bridges replace missing teeth using the teeth beside them.</p>
+      <a href="#book" class="tag" data-i="p3t">Ask about crowns →</a>
+    </div>
+    <div class="panel" data-p="4">
+      <div class="num">05 · <span data-i="p4k">Dental Implants</span></div>
+      <h2 data-i="p4h">A new <em>root</em>, made of titanium.</h2>
+      <p data-i="p4p">An implant replaces a missing tooth from the root up. A titanium post bonds with the jawbone, and a crown on top looks and works like a natural tooth.</p>
+      <a href="#book" class="tag" data-i="p4t">Book an implant consultation →</a>
+    </div>
+    <div class="progress" id="progress"></div>
+  </div>
+</section>
+
+<section class="how">
+  <div class="wrap">
+<div class="reveal" >
+      <span class="eyebrow" data-i="howEye">How it works</span>
+      <h2 data-i="howH">Your visit in three easy steps</h2>
+    </div>
+    <div class="steps">
+      <div class="step reveal"><h3 data-i="st1h">Book on WhatsApp</h3><p data-i="st1p">Choose your treatment and a time that suits you. The clinic confirms your slot.</p></div>
+      <div class="step reveal"><h3 data-i="st2h">Check-up &amp; plan</h3><p data-i="st2p">The doctor examines your teeth and explains the treatment and cost before starting.</p></div>
+      <div class="step reveal"><h3 data-i="st3h">Treatment &amp; follow-up</h3><p data-i="st3p">Comfortable treatment, with clear aftercare advice and follow-up if needed.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="doctor" id="doctor">
+  <div class="wrap">
+    <div class="doc-photo reveal">
+      <span data-i="photoNote">Doctor's real photo goes here</span>
+      <svg viewBox="0 0 300 330" aria-hidden="true">
+        <path d="M30 330c0-70 50-105 120-105s120 35 120 105z" fill="#ffffff"/>
+        <path d="M118 226l32 60 32-60c-10-4-21-6-32-6s-22 2-32 6z" fill="#0e7c86"/>
+        <path d="M118 226l-18 104h-8M182 226l18 104h8" stroke="#dfe8ea" stroke-width="3" fill="none"/>
+        <path d="M108 240c-6 30 0 52 18 58" stroke="#0f2a3a" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <circle cx="128" cy="300" r="9" fill="#0f2a3a"/><circle cx="128" cy="300" r="4" fill="#9aa9b2"/>
+        <rect x="132" y="180" width="36" height="46" rx="14" fill="#e9c4a6"/>
+        <ellipse cx="150" cy="140" rx="48" ry="56" fill="#f1cfb2"/>
+        <path d="M102 132c-2-40 22-62 50-62s50 20 46 60c-6-18-20-30-46-30s-42 12-50 32z" fill="#2a2320"/>
+        <path d="M112 170c8 26 22 38 38 38s30-12 38-38c-6 10-20 14-38 14s-32-4-38-14z" fill="#2a2320"/>
+        <ellipse cx="132" cy="140" rx="4" ry="5" fill="#2a2320"/><ellipse cx="168" cy="140" rx="4" ry="5" fill="#2a2320"/>
+        <path d="M140 172c6 4 14 4 20 0" stroke="#7a4b35" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <rect x="186" y="262" width="36" height="22" rx="4" fill="#e6f4f2"/>
+      </svg>
+    </div>
+    <div class="reveal">
+      <span class="eyebrow" data-i="docEye">Meet your dentist</span>
+      <h2 data-i="docName">Dr. Zain Saleem</h2>
+      <div class="creds"><span>BDS</span><span>INBDE (US)</span><span data-i="gd">General Dentist</span></div>
+      <p class="sub" style="margin-bottom:22px" data-i="docP">Dr. Zain focuses on root canal treatment, smile aesthetics, crowns &amp; bridges and dental implants, and takes time to explain every option before treatment begins.</p>
+      <ul class="checks">
+        <li data-i="c1">Treatment plan and cost explained before you start</li>
+        <li data-i="c2">Clean, comfortable clinic in Satellite Town</li>
+        <li data-i="c3">Open late, until 10 pm on most days</li>
+        <li data-i="c4">Easy appointment booking on WhatsApp</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="book" id="book">
+  <div class="wrap">
+    <div class="reveal">
+      <span class="eyebrow" data-i="bkEye">Book a visit</span>
+      <h2 data-i="bkH">Choose a time that suits you</h2>
+      <p class="sub" data-i="bkSub">Fill in the form and your request opens in WhatsApp, ready to send to the clinic. The team will confirm your slot.</p>
+      <div class="info">
+        <div><span class="ic">🕙</span><div><b data-i="tim">Clinic timings</b>
+          <table class="hours">
+            <tr><td data-i="weekdays2">Week days</td><td class="ltr">10:00 am – 10:00 pm</td></tr>
+            <tr><td data-i="friday2">Friday</td><td class="ltr">3:00 pm – 10:00 pm</td></tr>
+          </table></div></div>
+        <div><span class="ic">📍</span><div><b data-i="addrH">Address</b><span data-i="addr">Asia Market, near Banjoosa Fast Food, Satellite Town, Gujranwala</span></div></div>
+        <div><span class="ic">📞</span><div><b data-i="phH">Phone / WhatsApp</b><a href="tel:+923083735588" class="ltr">0308-3735588</a></div></div>
+      </div>
+    </div>
+    <form id="bookForm" class="reveal">
+      <div class="row">
+        <div><label for="name" data-i="fName">Your name</label><input id="name" required placeholder="e.g. Ali Raza"></div>
+        <div><label for="phone" data-i="fPhone">Phone</label><input id="phone" required placeholder="03xx-xxxxxxx"></div>
+      </div>
+      <div><label for="svc" data-i="fTr">Treatment</label>
+        <select id="svc">
+          <option>General check-up</option>
+          <option>Root canal treatment</option>
+          <option>Smile aesthetics / whitening</option>
+          <option>Crown &amp; bridge</option>
+          <option>Dental implant</option>
+          <option>Tooth pain (urgent)</option>
+        </select></div>
+      <div class="row">
+        <div><label for="date" data-i="fDate">Preferred date</label><input id="date" type="date" required></div>
+        <div><label for="time" data-i="fTime">Preferred time</label>
+          <select id="time"><option>Afternoon (12–4 pm)</option><option>Evening (4–7 pm)</option><option>Night (7–10 pm)</option><option>Morning (10–12 am)</option></select></div>
+      </div>
+      <div><label for="msg" data-i="fMsg">Anything we should know? (optional)</label><textarea id="msg" rows="2"></textarea></div>
+      <button class="btn" type="submit" data-i="fSend">Send request on WhatsApp</button>
+      <p class="note" data-i="fNote">Your details go only to the clinic's WhatsApp.</p>
+    </form>
+  </div>
+</section>
+
+<section class="map" id="location">
+  <iframe title="Clinic location" loading="lazy" src="https://www.google.com/maps?q=Smile+Mender+Dental+and+Aesthetics+Satellite+Town+Gujranwala&output=embed"></iframe>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© Smile Mender Dental &amp; Aesthetics, Gujranwala</span>
+    <span>Sample website by AutoServe Tech · 0326-7760213</span>
+  </div>
+</footer>
+
+<a class="wa" href="https://wa.me/923083735588?text=Assalam%20o%20Alaikum%2C%20I%20would%20like%20to%20book%20an%20appointment." aria-label="Chat on WhatsApp">
+  <svg width="30" height="30" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.5-.3z"/></svg>
+</a>
+
+<script>
+  /* ---------- Urdu / English ---------- */
+  const UR = {
+    nav1:"سروسز", nav2:"ڈاکٹر", nav3:"اوقات", nav4:"لوکیشن", bookBtn:"اپائنٹمنٹ بک کریں",
+    kick:"ڈینٹل اینڈ ایستھیٹکس · سیٹلائٹ ٹاؤن، گوجرانوالہ", rating:"گوگل پر 4.9 ریٹنگ",
+    ctaWa:"واٹس ایپ پر بک کریں", scroll:"دانت کے اندر دیکھنے کے لیے اسکرول کریں", weekdays:"ہفتے کے دن", friday:"جمعہ",
+    ch0:"تعارف", ch1:"اینامل", ch2:"دانت کے اندر", ch3:"کراؤن", ch4:"امپلانٹ",
+    p1k:"اسمائل ایستھیٹکس", p1h:"اینامل، آپ کی مسکراہٹ کی پہلی پہچان۔",
+    p1p:"اینامل انسانی جسم کا سب سے سخت حصہ ہے، اور مسکراتے وقت یہی نظر آتا ہے۔ وائٹننگ اور اسمائل ڈیزائن اس کی قدرتی چمک واپس لاتے ہیں۔", p1t:"اسمائل کنسلٹیشن بک کریں ←",
+    p2k:"روٹ کینال ٹریٹمنٹ", p2h:"دانت کے اندر پلپ ہوتا ہے۔",
+    p2p:"ہر دانت کے اندر نسیں اور خون کی رگیں ہوتی ہیں۔ جب یہ پلپ انفیکٹ ہو جائے تو شدید درد ہوتا ہے۔ روٹ کینال انفیکشن صاف کر کے کینالز کو سیل کرتا ہے اور آپ کا اصل دانت بچا لیتا ہے۔", p2t:"دانت میں درد؟ آج ہی بک کریں ←",
+    p3k:"کراؤن اور برج", p3h:"حفاظت کرنے والا کراؤن۔",
+    p3p:"ٹوٹے یا کمزور دانت پر کراؤن ایک ٹوپی کی طرح چڑھایا جاتا ہے، جو اس کی شکل، مضبوطی اور خوبصورتی واپس لاتا ہے۔ برج ساتھ والے دانتوں کی مدد سے گمشدہ دانت کی جگہ لیتا ہے۔", p3t:"کراؤن کے بارے میں پوچھیں ←",
+    p4k:"ڈینٹل امپلانٹس", p4h:"ٹائٹینیم کی نئی جڑ۔",
+    p4p:"امپلانٹ گمشدہ دانت کو جڑ سے بدل دیتا ہے۔ ٹائٹینیم کا پوسٹ جبڑے کی ہڈی سے جڑ جاتا ہے، اور اس پر لگا کراؤن بالکل قدرتی دانت کی طرح نظر آتا اور کام کرتا ہے۔", p4t:"امپلانٹ کنسلٹیشن بک کریں ←",
+    howEye:"طریقہ کار", howH:"تین آسان مراحل",
+    st1h:"واٹس ایپ پر بکنگ", st1p:"اپنا علاج اور مناسب وقت چنیں، کلینک آپ کا وقت کنفرم کرے گا۔",
+    st2h:"معائنہ اور پلان", st2p:"ڈاکٹر معائنہ کر کے علاج اور خرچ پہلے سے بتائیں گے۔",
+    st3h:"علاج اور فالو اپ", st3p:"آرام دہ علاج، اور بعد کی دیکھ بھال کی مکمل رہنمائی۔",
+    photoNote:"یہاں ڈاکٹر صاحب کی اصل تصویر آئے گی", docEye:"اپنے ڈینٹسٹ سے ملیں", docName:"ڈاکٹر زین سلیم", gd:"جنرل ڈینٹسٹ",
+    docP:"ڈاکٹر زین روٹ کینال، اسمائل ایستھیٹکس، کراؤن اور برج، اور ڈینٹل امپلانٹس پر خاص توجہ دیتے ہیں، اور علاج سے پہلے ہر آپشن تفصیل سے سمجھاتے ہیں۔",
+    c1:"علاج اور خرچ شروع کرنے سے پہلے واضح", c2:"سیٹلائٹ ٹاؤن میں صاف ستھرا اور آرام دہ کلینک", c3:"زیادہ تر دن رات 10 بجے تک کھلا", c4:"واٹس ایپ پر آسان اپائنٹمنٹ",
+    bkEye:"وقت لیں", bkH:"اپنی سہولت کا وقت چنیں", bkSub:"فارم بھریں، آپ کی درخواست واٹس ایپ پر کلینک کو چلی جائے گی، اور ٹیم آپ کا وقت کنفرم کرے گی۔",
+    tim:"کلینک کے اوقات", weekdays2:"ہفتے کے دن", friday2:"جمعہ", addrH:"پتہ", addr:"ایشیا مارکیٹ، نزد بنجوسہ فاسٹ فوڈ، سیٹلائٹ ٹاؤن، گوجرانوالہ", phH:"فون / واٹس ایپ",
+    fName:"آپ کا نام", fPhone:"فون نمبر", fTr:"علاج", fDate:"تاریخ", fTime:"وقت", fMsg:"کوئی اور بات؟ (اختیاری)", fSend:"واٹس ایپ پر درخواست بھیجیں", fNote:"آپ کی معلومات صرف کلینک کے واٹس ایپ پر جائیں گی۔"
+  };
+  const EN = {};
+  document.querySelectorAll('[data-i]').forEach(el => EN[el.dataset.i] = el.innerHTML);
+  let ur = false;
+  document.getElementById('langBtn').addEventListener('click', () => {
+    ur = !ur;
+    document.documentElement.lang = ur ? 'ur' : 'en';
+    document.documentElement.dir = ur ? 'rtl' : 'ltr';
+    document.querySelectorAll('[data-i]').forEach(el => { const k = el.dataset.i; if (ur && UR[k]) el.textContent = UR[k]; else el.innerHTML = EN[k]; });
+    document.getElementById('langBtn').textContent = ur ? 'English' : 'اردو';
+  });
+
+  /* ---------- Scroll reveal ---------- */
+  const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold:.12}) : null;
+  document.querySelectorAll('.reveal').forEach(el => io ? io.observe(el) : el.classList.add('in'));
+
+  /* ---------- Booking form → WhatsApp ---------- */
+  const d = document.getElementById('date');
+  try { d.min = new Date().toISOString().split('T')[0]; } catch(e) {}
+  document.getElementById('bookForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    const v = id => document.getElementById(id).value.trim();
+    const text = `Assalam o Alaikum, I would like to book an appointment.\n\nName: ${v('name')}\nPhone: ${v('phone')}\nTreatment: ${v('svc')}\nDate: ${v('date')}\nTime: ${v('time')}` + (v('msg') ? `\nNote: ${v('msg')}` : '');
+    window.open('https://wa.me/923083735588?text=' + encodeURIComponent(text), '_blank');
+  });
+
+  /* ---------- Scroll story (works with or without 3D) ---------- */
+  const story = document.getElementById('story');
+  const STEPS = 4;
+  window.storyP = 0;
+  function readScroll() {
+    const r = story.getBoundingClientRect();
+    const span = r.height - innerHeight;
+    const f = Math.min(1, Math.max(0, -r.top / span));
+    window.storyP = f * STEPS * 1.12;           // a little hold at the end
+    const p = Math.min(STEPS, window.storyP);
+    const c = Math.min(STEPS, Math.round(p));
+    document.querySelectorAll('#chapters li').forEach(li => li.classList.toggle('on', +li.dataset.c === c));
+    document.querySelectorAll('.panel').forEach(pn => pn.classList.toggle('on', +pn.dataset.p === c && Math.abs(p - c) < 0.38));
+    const introOff = p > 0.28;
+    ['intro','introBottom','f1','f2'].forEach(id => document.getElementById(id).classList.toggle('off', introOff));
+    document.getElementById('progress').style.width = (f * 100) + '%';
+    const glow = ['rgba(14,124,134,.12)','rgba(224,166,58,.14)','rgba(226,91,106,.16)','rgba(224,166,58,.16)','rgba(120,140,155,.18)'][c];
+    document.getElementById('glow').style.background = `radial-gradient(circle,${glow},rgba(255,255,255,0) 65%)`;
+  }
+  addEventListener('scroll', readScroll, {passive:true}); addEventListener('resize', readScroll); readScroll();
+  document.querySelectorAll('#chapters li').forEach(li => li.addEventListener('click', () => {
+    const span = story.offsetHeight - innerHeight;
+    scrollTo({top: story.offsetTop + span * (+li.dataset.c / (STEPS * 1.12)) + 2, behavior:'smooth'});
+  }));
+
+  window.__no3d = () => story.classList.add('no3d');
+  setTimeout(() => { if (!window.__tooth3dReady) window.__no3d(); }, 7000);
+</script>
+
+<script type="module">
+  import * as THREE from 'three';
+  import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+  import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+  try {
+    const canvas = document.getElementById('tooth3d');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    renderer.sortObjects = true;
+
+    const scene = new THREE.Scene();
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
+
+    const sstep = (a, b, v) => { const t = THREE.MathUtils.clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+
+    /* ---- geometry builders ---- */
+    function crownGeo(sx = 1, sy = 1, sz = 1, cy = 0.5, cusp = 1) {
+      const g = new THREE.SphereGeometry(1, 112, 84), p = g.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        const ox = p.getX(i), oy = p.getY(i), oz = p.getZ(i), th = Math.atan2(oz, ox);
+        let x = Math.sign(ox) * Math.pow(Math.abs(ox), 0.72) * 1.12;
+        let z = Math.sign(oz) * Math.pow(Math.abs(oz), 0.72) * 0.98;
+        const top = sstep(0.15, 1, oy), low = sstep(0, -1, oy);
+        let y = oy * 0.7;
+        y += cusp * 0.16 * top * Math.pow(Math.cos(2 * th), 2);
+        y -= cusp * 0.14 * top * Math.exp(-(x * x + z * z) / 0.22);
+        const k = 1 - 0.3 * low; x *= k; z *= k;
+        p.setXYZ(i, x * sx, y * sy + cy, z * sz);
+      }
+      g.computeVertexNormals(); return g;
+    }
+    function rootGeo(side, r = 0.36, len = 0.85) {
+      const g = new THREE.CapsuleGeometry(r, len, 16, 40), q = g.attributes.position;
+      const half = len / 2 + r;
+      for (let i = 0; i < q.count; i++) {
+        const t = THREE.MathUtils.clamp((half - q.getY(i)) / (2 * half), 0, 1), s = 1 - 0.62 * t * t;
+        q.setX(i, q.getX(i) * s); q.setZ(i, q.getZ(i) * s * 0.92);
+      }
+      g.rotateZ(side * 0.24); g.translate(side * 0.36, -0.5, 0); g.computeVertexNormals(); return g;
+    }
+
+    const glossy = (color, extra = {}) => new THREE.MeshPhysicalMaterial(Object.assign({ color, roughness: 0.22, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.12, transparent: true }, extra));
+
+    const tooth = new THREE.Group(); scene.add(tooth);
+
+    const enamel = new THREE.Mesh(crownGeo(1, 1, 1), glossy(0xfbfaf6, { sheen: 0.4, sheenColor: new THREE.Color(0xd9f1ee) }));
+    const dentinCrown = new THREE.Mesh(crownGeo(0.8, 0.82, 0.8, 0.44, 0.6), glossy(0xf2dfb8, { roughness: 0.4, clearcoat: 0.4 }));
+    const roots = new THREE.Mesh(mergeGeometries([rootGeo(1), rootGeo(-1)]), glossy(0xf4e6c8, { roughness: 0.35, clearcoat: 0.5 }));
+    const pulpGeo = (() => {
+      const ch = new THREE.SphereGeometry(1, 48, 32); ch.scale(0.4, 0.24, 0.32); ch.translate(0, 0.42, 0);
+      return mergeGeometries([ch, rootGeo(1, 0.07, 1.0), rootGeo(-1, 0.07, 1.0)]);
+    })();
+    const pulp = new THREE.Mesh(pulpGeo, new THREE.MeshStandardMaterial({ color: 0xe25b6a, emissive: 0xd23b4d, emissiveIntensity: 0.6, roughness: 0.4, transparent: true }));
+    const cap = new THREE.Mesh(crownGeo(1.04, 1.02, 1.04, 0.5, 1.1), new THREE.MeshPhysicalMaterial({ color: 0xe6be6a, metalness: 0.85, roughness: 0.22, clearcoat: 1, transparent: true }));
+
+    // implant: threaded titanium screw + abutment
+    const implant = new THREE.Group();
+    const pts = [];
+    const H = 1.55, turns = 11;
+    for (let i = 0; i <= turns * 2; i++) {
+      const y = -i * H / (turns * 2);
+      const taper = 1 - 0.35 * sstep(0.6, 1, i / (turns * 2));
+      pts.push(new THREE.Vector2((i % 2 ? 0.2 : 0.3) * taper, y));
+    }
+    pts.push(new THREE.Vector2(0.001, -H - 0.06));
+    pts.unshift(new THREE.Vector2(0.001, 0));
+    const ti = new THREE.MeshPhysicalMaterial({ color: 0xc3ccd2, metalness: 1, roughness: 0.28, clearcoat: 0.6, transparent: true });
+    const screw = new THREE.Mesh(new THREE.LatheGeometry(pts, 64), ti);
+    const abut = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.25, 0.4, 48), ti);
+    abut.position.y = 0.2;
+    implant.add(screw, abut); implant.position.y = -0.15;
+
+    tooth.add(roots, dentinCrown, pulp, enamel, cap, implant);
+    enamel.renderOrder = 3; cap.renderOrder = 4;
+
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xbfe3df, 0.7));
+    const key = new THREE.DirectionalLight(0xffffff, 1.4); key.position.set(3, 4, 5); scene.add(key);
+    const rim = new THREE.DirectionalLight(0x7fd3cc, 1.1); rim.position.set(-4, 1, -3); scene.add(rim);
+
+    /* ---- keyframes per chapter ---- */
+    //            enY  enO  dcO  rtO  puO  capY capO imY  imO  camZ  tilt  turn
+    const K = [ [0.0, 1.0, 1.0, 1.0, 0.0, 3.2, 0.0, -3.5, 0.0, 9.6, 0.10, 0.0, -0.75],
+                [1.0, 1.0, 1.0, 1.0, 0.0, 3.2, 0.0, -3.5, 0.0, 9.4, 0.30, 0.9, -0.45],
+                [1.4, 0.06,0.22,0.22,1.0, 3.2, 0.0, -3.5, 0.0, 8.0, 0.18, 1.9, -0.1],
+                [2.6, 0.0, 1.0, 1.0, 0.0, 0.0, 1.0, -3.5, 0.0, 7.9, 0.26, 2.9, -0.05],
+                [2.6, 0.0, 0.0, 0.0, 0.0, 0.22,1.0, -0.15,1.0, 9.2, 0.12, 3.9, 0.45] ];
+    const lerpK = p => {
+      const i = Math.min(3, Math.floor(p)), t = sstep(0, 1, p - i), a = K[i], b = K[i + 1];
+      return a.map((v, j) => v + (b[j] - v) * t);
+    };
+    const setO = (m, o) => {
+      const mats = m.isGroup ? [ti] : [m.material];
+      mats.forEach(mt => { mt.opacity = o; mt.depthWrite = o > 0.96; });
+      m.visible = o > 0.01;
+    };
+
+    /* ---- interaction (mouse drag only, touch keeps scrolling) ---- */
+    let dragY = 0, dragging = false, lastX = 0, hoverX = 0, hoverY = 0;
+    const st = document.querySelector('.sticky');
+    st.addEventListener('pointermove', e => {
+      const r = st.getBoundingClientRect();
+      hoverX = (e.clientX - r.left) / r.width - 0.5; hoverY = (e.clientY - r.top) / r.height - 0.5;
+      if (dragging) { dragY += (e.clientX - lastX) * 0.012; lastX = e.clientX; }
+    });
+    canvas.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; dragging = true; lastX = e.clientX; canvas.style.cursor = 'grabbing'; });
+    addEventListener('pointerup', () => { dragging = false; canvas.style.cursor = ''; });
+
+    const resize = () => {
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+    };
+    new ResizeObserver(resize).observe(canvas); resize();
+
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let visible = true;
+    new IntersectionObserver(([e]) => visible = e.isIntersecting).observe(document.getElementById('story'));
+    const clock = new THREE.Clock();
+    let smoothP = 0, spin = 0;
+
+    function frame() {
+      requestAnimationFrame(frame);
+      if (!visible) return;
+      const t = clock.getElapsedTime();
+      smoothP += (Math.min(4, window.storyP) - smoothP) * 0.08;
+      const [enY, enO, dcO, rtO, puO, capY, capO, imY, imO, camZ, tilt, turn, ty] = lerpK(smoothP);
+
+      enamel.position.y = enY; setO(enamel, enO);
+      setO(dentinCrown, dcO); setO(roots, rtO);
+      setO(pulp, puO); pulp.material.emissiveIntensity = 0.45 + 0.35 * Math.sin(t * 3) * puO;
+      cap.position.y = capY; setO(cap, capO);
+      implant.position.y = imY; setO(implant, imO);
+
+      if (!reduce && !dragging && smoothP < 0.25) spin += 0.005;
+      const mobile = innerWidth < 900;
+      tooth.rotation.y += ((spin + turn + dragY + hoverX * 0.5) - tooth.rotation.y) * 0.08;
+      tooth.rotation.x += ((tilt + hoverY * 0.25) - tooth.rotation.x) * 0.06;
+      tooth.position.y = (reduce ? 0 : Math.sin(t * 1.4) * 0.08) + ty + (mobile ? 0.95 : 0);
+      tooth.position.x = mobile ? 0 : (smoothP > 0.5 ? -0.9 * Math.min(1, smoothP - 0.5) : 0) * (document.documentElement.dir === 'rtl' ? -1 : 1);
+      camera.position.set(0, 0.25, camZ * (mobile ? 1.75 : 1));
+      camera.lookAt(0, 0.25, 0);
+      renderer.render(scene, camera);
+    }
+    frame();
+    window.__tooth3dReady = true;
+  } catch (err) {
+    console.warn('3D tooth unavailable', err);
+    window.__no3d && window.__no3d();
+  }
+</script>
+</body>
+</html>
