@@ -269,7 +269,7 @@ html[lang="ur"] .scrollcue span{font-family:"Noto Nastaliq Urdu",serif;letter-sp
 .row:hover{background:rgba(242,237,228,.7)}
 .row__n{font-family:var(--font-mono);font-size:12px;letter-spacing:.1em;color:var(--clay);font-variant-numeric:tabular-nums}
 .row__t h3{font-size:22px}
-.row p{color:var(--ink-soft);font-size:16.5px}
+.row p:not(.row__n){color:var(--ink-soft);font-size:16.5px}
 .row__ic{width:20px;height:20px;color:var(--teal);flex:none;align-self:center}
 
 /* ---------- process ---------- */
@@ -414,8 +414,15 @@ html[lang="ur"] .fab{font-family:"Noto Nastaliq Urdu",serif;letter-spacing:0;tex
   .steps{grid-template-columns:1fr;gap:var(--space-3)}
   .step{border-bottom:1px solid var(--rule);padding-bottom:var(--space-3)}
   .step:last-child{border-bottom:0}
-  .row{grid-template-columns:52px minmax(0,1fr) 20px;row-gap:10px}
-  .row p{grid-column:2 / 4}
+  .row{
+    grid-template-columns:40px minmax(0,1fr) 22px;
+    column-gap:14px;row-gap:6px;align-items:center;padding:20px 0;
+  }
+  .row__n{grid-column:1;grid-row:1}
+  .row__t{grid-column:2;grid-row:1}
+  .row__t h3{font-size:19px}
+  .row__ic{grid-column:3;grid-row:1}
+  .row p:not(.row__n){grid-column:2 / 4;grid-row:2}
   .story{height:600vh}
   .chapters{display:none}
   .panel,.panel.is-on{
@@ -509,8 +516,8 @@ html[lang="ur"] .fab{font-family:"Noto Nastaliq Urdu",serif;letter-spacing:0;tex
     </div>
 
     <dl class="facts reveal">
-      <div class="facts__item"><dt class="facts__k" data-i="f1">Years in practice — your number</dt><dd class="facts__n num">00</dd></div>
-      <div class="facts__item"><dt class="facts__k" data-i="f2">Google rating — yours here</dt><dd class="facts__n num">0.0</dd></div>
+      <div class="facts__item"><dt class="facts__k" data-i="f1">Years in practice (example)</dt><dd class="facts__n num">15+</dd></div>
+      <div class="facts__item"><dt class="facts__k" data-i="f2">Google rating (example)</dt><dd class="facts__n num">4.9</dd></div>
       <div class="facts__item"><dt class="facts__k" data-i="f3">Hours open, Monday to Saturday</dt><dd class="facts__n num">12</dd></div>
       <div class="facts__item"><dt class="facts__k" data-i="f4">Languages — Urdu and English</dt><dd class="facts__n num">02</dd></div>
     </dl>
@@ -833,7 +840,7 @@ const UR = {
   herocta1:"اپائنٹمنٹ بک کریں",
   asidek:"اس ڈیمو میں کیا ہے",
   asidep:"تھری ڈی میں مکمل علاج کی کہانی، دو زبانیں، واضح اوقات، اور ایسا فارم جو سیدھا واٹس ایپ میں کھلتا ہے۔ سب کچھ ایک ہی فائل میں — موبائل پر تیز، کوئی پلگ اِن نہیں۔",
-  f1:"سالہا سال کا تجربہ — اپنا عدد لکھیں", f2:"گوگل ریٹنگ — یہاں اپنی",
+  f1:"سال کا تجربہ (نمونہ)", f2:"گوگل ریٹنگ (نمونہ)",
   f3:"پیر تا ہفتہ کھلنے کے گھنٹے", f4:"زبانیں — اردو اور انگریزی",
   storylabel:"علاج کی کہانی",
   ch0:"تعارف", ch1:"اینامل", ch2:"پلپ", ch3:"کراؤن", ch4:"امپلانٹ",
