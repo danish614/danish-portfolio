@@ -113,9 +113,16 @@ main{padding:28px clamp(14px,4vw,40px) 60px;max-width:1240px;margin:0 auto}
 .qhead h4{font-size:14px;font-weight:800}
 .walk{margin-left:auto;font-size:13px;font-weight:700;color:var(--teal);background:var(--mint);padding:8px 12px;border-radius:10px}
 .walkform{display:none;gap:8px;padding:6px 20px 10px}
-.walkform.on{display:flex}
-.walkform input{flex:1;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}
+.walkform.on{display:flex;flex-wrap:wrap}
+.wtype{display:flex;gap:6px;width:100%}
+.wtype label{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:8px;font-size:13px;font-weight:700;color:var(--ink2);cursor:pointer}
+.wtype input{display:none}
+.wtype label:has(input:checked){background:var(--mint);border-color:var(--teal);color:var(--teal)}
+.walkform .wph{flex:0 1 200px}
+@media(max-width:720px){.walkform input[type=text],.walkform input[type=tel]{flex:1 1 100%}.walkform button{flex:1 1 100%;padding:11px}}
+.walkform input[type=text],.walkform input[type=tel]{flex:1;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}
 .walkform button{background:var(--ink);color:#fff;border-radius:10px;padding:0 16px;font-weight:700;font-size:13px}
+.walkform button{min-height:42px}
 table{width:100%;border-collapse:collapse}
 th{font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);text-align:left;padding:8px 20px;font-weight:700}
 td{padding:11px 20px;border-top:1px solid var(--line);font-size:14px;vertical-align:middle}
@@ -307,8 +314,13 @@ footer a{color:var(--teal);font-weight:700;text-decoration:none}
           <div class="stat"><b id="sSeen">9</b><span>Seen</span></div>
           <div class="stat"><b>~10 min</b><span>Per child</span></div>
         </div>
-        <div class="qhead"><h4>Queue</h4><button class="walk" id="walkBtn">+ Walk-in token</button></div>
-        <form class="walkform" id="walkForm" autocomplete="off"><input id="walkName" placeholder="Child's name (parent without smartphone)"><button type="submit">Add</button></form>
+        <div class="qhead"><h4>Queue</h4><button class="walk" id="walkBtn">+ Add token (call / walk-in)</button></div>
+        <form class="walkform" id="walkForm" autocomplete="off">
+          <div class="wtype"><label><input type="radio" name="wt" value="Phone call" checked>📞 Phone call</label><label><input type="radio" name="wt" value="Walk-in">🚶 At reception</label></div>
+          <input type="text" id="walkName" placeholder="Child's name">
+          <input type="tel" id="walkPhone" class="wph" placeholder="Parent's number (03xx…)">
+          <button type="submit">Add token</button>
+        </form>
         <table><thead><tr><th>Token</th><th>Child</th><th>Visit</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table>
       </div>
     </div>
@@ -345,6 +357,7 @@ footer a{color:var(--teal);font-weight:700;text-decoration:none}
   var $ = function(id){return document.getElementById(id)};
   var chat=$('chat'), chips=$('chips'), inp=$('inp');
 
+  function wa(p){ return p.src==='QR' || !!p.ph }
   function pad(n){return '#'+(n<10?'0':'')+n}
   function nowTok(){ for(var i=0;i<S.length;i++) if(S[i].s==='now') return S[i]; return null }
   function ahead(t){ var c=0; for(var i=0;i<S.length;i++){ if(S[i].t===t) break; if(S[i].s==='wait'||S[i].s==='near'||S[i].s==='now') c++; } return c }
@@ -460,7 +473,7 @@ footer a{color:var(--teal);font-weight:700;text-decoration:none}
     if(!nowTok()){ render(); advance(false); return; }
     var a=ahead(p.t);
     render();
-    toast('Token '+pad(p.t)+' back in queue · '+a+' before '+p.n+(p.src==='QR'?' (WhatsApp sent)':''));
+    toast('Token '+pad(p.t)+' back in queue · '+a+' before '+p.n+(wa(p)?' (WhatsApp sent)':''));
     if(p===mine){
       bot('<div class="ticket"><div class="tk"><span style="font-size:12px;color:#46625e;font-weight:700">WELCOME BACK</span><b>'+pad(p.t)+'</b></div>'+
         '<div class="row"><span>Child</span><span>'+esc(p.n)+'</span></div>'+
@@ -472,11 +485,14 @@ footer a{color:var(--teal);font-weight:700;text-decoration:none}
 
   function advance(skip){
     var cur=nowTok();
-    if(cur){ cur.s = skip ? 'skip' : 'done'; if(skip && cur!==mine) setTimeout(function(){ toast('Token '+pad(cur.t)+' skipped'+(cur.src==='QR'?' · WhatsApp sent: “Your turn has passed”':'')) },2700); }
+    if(cur){ cur.s = skip ? 'skip' : 'done'; if(skip && cur!==mine) setTimeout(function(){ toast('Token '+pad(cur.t)+' skipped'+(wa(cur)?' · WhatsApp sent: “Your turn has passed”':'')) },2700); }
     var nx=null; for(var i=0;i<S.length;i++){ if(S[i].s==='wait'||S[i].s==='near'){ nx=S[i]; break; } }
-    if(nx){ nx.s='now'; if(nx!==mine) toast('Token '+pad(nx.t)+' called · '+nx.n+(nx.src==='QR'?' (WhatsApp sent)':'')); }
+    if(nx){ nx.s='now'; if(nx!==mine) toast('Token '+pad(nx.t)+' called · '+nx.n+(wa(nx)?' (WhatsApp sent)':'')); }
     else toast('Queue is empty');
+    var later=[];
+    S.forEach(function(p){ if(p!==mine && p.s==='wait' && !p.toldNear && ahead(p.t)<=2 && ahead(p.t)>0){ p.toldNear=true; if(wa(p)){ p.s='near'; later.push(p); } } });
     render(); checkMine();
+    later.forEach(function(p,k){ setTimeout(function(){ toast('WhatsApp reminder to '+(p.ph||p.n+'\'s parent')+': “Your turn is near” ('+pad(p.t)+')') },2700+k*2700) });
   }
 
   function render(){
@@ -495,7 +511,7 @@ footer a{color:var(--teal);font-weight:700;text-decoration:none}
       if(p.fresh) tr.className='newrow';
       if(p===mine) tr.className+=' mine';
       if(p.s==='done') tr.className+=' seen';
-      tr.innerHTML='<td class="tok">'+pad(p.t)+'</td><td>'+esc(p.n)+'<small>'+esc(p.a)+'</small></td><td>'+esc(p.r)+'<small class="src">'+p.src+'</small></td><td><span class="pill '+lab[1]+'">'+lab[0]+'</span>'+(p.s==='skip'?'<button class="bback" data-back="'+p.t+'">↩ Arrived · add back</button>':'')+'</td>';
+      tr.innerHTML='<td class="tok">'+pad(p.t)+'</td><td>'+esc(p.n)+'<small>'+esc(p.a)+'</small></td><td>'+esc(p.r)+'<small class="src">'+(p.src==='Phone call'?'📞 ':'')+p.src+'</small></td><td><span class="pill '+lab[1]+'">'+lab[0]+'</span>'+(p.s==='skip'?'<button class="bback" data-back="'+p.t+'">↩ Arrived · add back</button>':'')+'</td>';
       rows.appendChild(tr);
     });
     var n=nowTok();
@@ -513,10 +529,18 @@ footer a{color:var(--teal);font-weight:700;text-decoration:none}
   $('skip').onclick=function(){ advance(true) };
   $('walkBtn').onclick=function(){ $('walkForm').classList.toggle('on'); $('walkName').focus() };
   $('walkForm').addEventListener('submit',function(e){
-    e.preventDefault(); var v=$('walkName').value.trim(); if(!v) return;
-    var t=S[S.length-1].t+1; S.push({t:t,n:v.slice(0,24),a:'—',r:'Walk-in',s:'wait',src:'Walk-in',fresh:true});
-    $('walkName').value=''; $('walkForm').classList.remove('on'); render(); toast('Walk-in token '+pad(t)+' added · print slip');
+    e.preventDefault(); var v=$('walkName').value.trim(); if(!v){ $('walkName').focus(); return; }
+    var ph=$('walkPhone').value.trim().replace(/[^\d+\- ]/g,'').slice(0,15);
+    var ty=(document.querySelector('input[name=wt]:checked')||{}).value||'Walk-in';
+    var t=S[S.length-1].t+1;
+    var p={t:t,n:v.slice(0,24),a:ph?'📞 '+ph:'—',r:ty==='Phone call'?'Booked by call':'Walk-in',s:'wait',src:ty,ph:ph,fresh:true};
+    S.push(p);
+    $('walkName').value=''; $('walkPhone').value=''; $('walkForm').classList.remove('on'); render();
+    var a=ahead(t);
+    if(ph) toast('WhatsApp sent to '+ph+': “Your token is '+pad(t)+' · '+a+' before you · ~'+(a*MIN)+' min”');
+    else toast('Token '+pad(t)+' added · '+(ty==='Phone call'?'tell the caller the number':'print slip'));
   });
+
   $('reset').onclick=function(){ fresh(); render(); start(); };
 
   // date + clock
