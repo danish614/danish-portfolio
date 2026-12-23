@@ -125,6 +125,7 @@ td small{display:block;color:var(--mute);font-size:12px}
 .p-wait{background:#eef2f1;color:var(--ink2)}
 .p-near{background:var(--sun2);color:#8a5a00}
 .p-skip{background:#fde8e6;color:#a3362a}
+tr.seen td{opacity:.55}
 .p-late{background:#e8eefc;color:#2f4f9a}
 .bback{display:block;margin-top:6px;font:inherit;font-size:11.5px;font-weight:700;color:#fff;background:#0f7a6c;border:0;border-radius:8px;padding:5px 9px;cursor:pointer;white-space:nowrap}
 .bback:hover{filter:brightness(1.08)}
@@ -268,7 +269,7 @@ footer a{color:var(--teal);font-weight:700;text-decoration:none}
         <h2 id="liveTitle">Try it yourself: be the parent</h2>
         <p id="liveSub">This is what a parent sees after scanning the QR. Send the message, type a child's name, and get a token. Then press <b>Call next</b> on the reception screen and watch the parent's phone.</p>
       </div>
-      <div class="hint">💡 Press <b>“Call next”</b> 2–3 times on the right. The parent gets “your turn is near” on WhatsApp automatically.</div>
+      <div class="hint">💡 Press <b>“Call next”</b> 2–3 times on the right. The parent gets “your turn is near” on WhatsApp automatically. Late patient? Press <b>Skip</b>, then <b>Arrived · add back</b>.</div>
     </div>
     <div class="live" id="live">
       <div class="phonecol">
@@ -297,13 +298,13 @@ footer a{color:var(--teal);font-weight:700;text-decoration:none}
           <div class="live-dot"><i></i>Live queue</div>
         </div>
         <div class="now">
-          <div><div class="lbl">Now serving</div><div class="num" id="nowNum">#05</div><div class="who" id="nowWho">Hamza · Fever / Flu</div></div>
+          <div><div class="lbl">Now serving</div><div class="num" id="nowNum">#11</div><div class="who" id="nowWho">Hamza · Fever / Flu</div></div>
           <div class="btns"><button class="bnext" id="next">Call next ▶</button><button class="bghost" id="skip">Skip (not present)</button></div>
         </div>
         <div class="stats">
-          <div class="stat"><b id="sTotal">8</b><span>Tokens today</span></div>
+          <div class="stat"><b id="sTotal">14</b><span>Tokens today</span></div>
           <div class="stat"><b id="sWait">3</b><span>Waiting</span></div>
-          <div class="stat"><b id="sSeen">4</b><span>Seen</span></div>
+          <div class="stat"><b id="sSeen">9</b><span>Seen</span></div>
           <div class="stat"><b>~10 min</b><span>Per child</span></div>
         </div>
         <div class="qhead"><h4>Queue</h4><button class="walk" id="walkBtn">+ Walk-in token</button></div>
@@ -326,10 +327,16 @@ footer a{color:var(--teal);font-weight:700;text-decoration:none}
     {t:2,n:'Fatima',a:'Under 1',r:'Vaccination',s:'done',src:'QR'},
     {t:3,n:'Abdullah',a:'5–12 years',r:'Fever / Flu',s:'done',src:'Walk-in'},
     {t:4,n:'Zainab',a:'1–5 years',r:'Cough / Chest',s:'done',src:'QR'},
-    {t:5,n:'Hamza',a:'5–12 years',r:'Fever / Flu',s:'now',src:'QR'},
-    {t:6,n:'Hoorain',a:'Under 1',r:'Check-up',s:'wait',src:'QR'},
-    {t:7,n:'Usman',a:'1–5 years',r:'Stomach',s:'wait',src:'Walk-in'},
-    {t:8,n:'Eman',a:'5–12 years',r:'Fever / Flu',s:'wait',src:'QR'}
+    {t:5,n:'Muhammad Ali',a:'Under 1',r:'Vaccination',s:'done',src:'QR'},
+    {t:6,n:'Hoorain',a:'5–12 years',r:'Stomach',s:'done',src:'QR'},
+    {t:7,n:'Usman',a:'1–5 years',r:'Fever / Flu',s:'done',src:'Walk-in'},
+    {t:8,n:'Ibrahim',a:'12+ years',r:'Check-up',s:'skip',src:'QR'},
+    {t:9,n:'Eman',a:'1–5 years',r:'Cough / Chest',s:'done',src:'QR'},
+    {t:10,n:'Ayesha',a:'Under 1',r:'Fever / Flu',s:'done',src:'QR'},
+    {t:11,n:'Hamza',a:'5–12 years',r:'Fever / Flu',s:'now',src:'QR'},
+    {t:12,n:'Hania',a:'1–5 years',r:'Vaccination',s:'wait',src:'QR'},
+    {t:13,n:'Rayyan',a:'5–12 years',r:'Stomach',s:'wait',src:'Walk-in'},
+    {t:14,n:'Maryam',a:'Under 1',r:'Check-up',s:'wait',src:'QR'}
   ];
   var S, mine, step, draft;
   function fresh(){ S = JSON.parse(JSON.stringify(seed)); mine = null; step = 0; draft = {}; }
@@ -475,8 +482,10 @@ footer a{color:var(--teal);font-weight:700;text-decoration:none}
   function render(){
     var rows=$('rows'); rows.innerHTML='';
     var waitN=0, seenN=0, tot=0;
-    S.forEach(function(p){
-      if(p.s==='cancel') return;
+    var rank={now:0,near:1,wait:1,skip:2,done:3};
+    var view=S.filter(function(p){return p.s!=='cancel'}).map(function(p,i){return {p:p,i:i}});
+    view.sort(function(x,y){ return (rank[x.p.s]-rank[y.p.s]) || (x.p.s==='done'? y.p.t-x.p.t : x.i-y.i) });
+    view.map(function(v){return v.p}).forEach(function(p){
       tot++;
       if(p.s==='wait'||p.s==='near') waitN++;
       if(p.s==='done') seenN++;
@@ -485,6 +494,7 @@ footer a{color:var(--teal);font-weight:700;text-decoration:none}
       var tr=document.createElement('tr');
       if(p.fresh) tr.className='newrow';
       if(p===mine) tr.className+=' mine';
+      if(p.s==='done') tr.className+=' seen';
       tr.innerHTML='<td class="tok">'+pad(p.t)+'</td><td>'+esc(p.n)+'<small>'+esc(p.a)+'</small></td><td>'+esc(p.r)+'<small class="src">'+p.src+'</small></td><td><span class="pill '+lab[1]+'">'+lab[0]+'</span>'+(p.s==='skip'?'<button class="bback" data-back="'+p.t+'">↩ Arrived · add back</button>':'')+'</td>';
       rows.appendChild(tr);
     });
