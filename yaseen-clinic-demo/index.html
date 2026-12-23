@@ -78,6 +78,7 @@ main{padding:28px clamp(14px,4vw,40px) 60px;max-width:1240px;margin:0 auto}
 .ticket .row span:last-child{font-weight:700;color:var(--ink)}
 .alert{border-left:4px solid var(--sun);}
 .alert.go{border-left-color:var(--rose)}
+.alert.miss{border-left-color:#d9534f}
 .chips{display:flex;flex-wrap:wrap;gap:6px;padding:4px 10px 8px;justify-content:flex-end}
 .chip{background:#fff;border:1px solid #cfe3dd;color:var(--wa);font-size:12.5px;font-weight:700;padding:7px 11px;border-radius:999px;box-shadow:0 1px 0 rgba(0,0,0,.05)}
 .chip:active{transform:scale(.97)}
@@ -123,6 +124,10 @@ td small{display:block;color:var(--mute);font-size:12px}
 .pill{display:inline-block;font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:999px;white-space:nowrap}
 .p-wait{background:#eef2f1;color:var(--ink2)}
 .p-near{background:var(--sun2);color:#8a5a00}
+.p-skip{background:#fde8e6;color:#a3362a}
+.p-late{background:#e8eefc;color:#2f4f9a}
+.bback{display:block;margin-top:6px;font:inherit;font-size:11.5px;font-weight:700;color:#fff;background:#0f7a6c;border:0;border-radius:8px;padding:5px 9px;cursor:pointer;white-space:nowrap}
+.bback:hover{filter:brightness(1.08)}
 .p-now{background:#fde7ec;color:var(--rose)}
 .p-done{background:var(--mint);color:var(--teal)}
 .src{font-size:11.5px;color:var(--mute)}
@@ -335,7 +340,7 @@ footer a{color:var(--teal);font-weight:700;text-decoration:none}
 
   function pad(n){return '#'+(n<10?'0':'')+n}
   function nowTok(){ for(var i=0;i<S.length;i++) if(S[i].s==='now') return S[i]; return null }
-  function ahead(t){ var c=0; S.forEach(function(p){ if((p.s==='wait'||p.s==='near'||p.s==='now') && p.t<t) c++; }); return c }
+  function ahead(t){ var c=0; for(var i=0;i<S.length;i++){ if(S[i].t===t) break; if(S[i].s==='wait'||S[i].s==='near'||S[i].s==='now') c++; } return c }
   function time(){ var d=new Date(); var h=d.getHours(), m=d.getMinutes(); var ap=h>=12?'PM':'AM'; h=h%12||12; return h+':'+(m<10?'0':'')+m+' '+ap }
   function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}) }
 
@@ -423,15 +428,44 @@ footer a{color:var(--teal);font-weight:700;text-decoration:none}
       mine.toldNear=true; mine.s='near'; render();
       bot('<div class="ticket alert"><b style="font-size:15px">⏰ Your turn is near!</b><br>Only <b>'+a+'</b> '+(a===1?'child':'children')+' before '+esc(mine.n)+'. Please come to the clinic now.</div><span class="ur">آپ کی باری قریب ہے، کلینک تشریف لے آئیں۔</span>',600);
       toast('WhatsApp sent to '+mine.n+'\'s parent: “Your turn is near”');
+    } else if(mine.s==='skip' && !mine.toldSkip){
+      mine.toldSkip=true;
+      bot('<div class="ticket alert miss"><b style="font-size:15px">⚠️ Your turn has passed</b><br>Token <b>'+pad(mine.t)+'</b> · '+esc(mine.n)+' was called but you were not at the clinic.<br>Don\'t worry, your token is <b>not cancelled</b>. When you reach the clinic, tell the reception and you will be sent in shortly.</div><span class="ur">آپ کی باری گزر گئی۔ ٹوکن منسوخ نہیں ہوا، کلینک پہنچ کر ریسپشن کو بتائیں۔</span>',600);
+      toast('WhatsApp sent to '+mine.n+'\'s parent: “Your turn has passed”');
     } else if(mine.s==='done' && !mine.toldDone){
       mine.toldDone=true;
       bot('Thank you for visiting! 🌸 Get well soon, '+esc(mine.n)+'.<br>Your visit is saved. Send <b>TOKEN</b> next time you come.',700);
     }
   }
 
+  // late patient arrives: put back after the next 2 waiting children
+  var GAP = 2;
+  function bringBack(t){
+    var i, p=null; for(i=0;i<S.length;i++) if(S[i].t===t){ p=S[i]; S.splice(i,1); break; }
+    if(!p) return;
+    var start=S.length; for(i=0;i<S.length;i++) if(S[i].s==='now'){ start=i+1; break; }
+    if(start===S.length && !nowTok()){ for(i=0;i<S.length;i++) if(S[i].s==='wait'||S[i].s==='near'){ start=i; break; } }
+    var pos=-1, seen=0;
+    for(i=start;i<S.length;i++){ if(S[i].s==='wait'||S[i].s==='near'){ seen++; pos=i+1; if(seen>=GAP) break; } }
+    if(pos<0) pos=start;
+    p.s='wait'; p.late=true; p.toldNear=true; p.toldNow=false; p.toldSkip=false; p.fresh=true;
+    S.splice(pos,0,p);
+    if(!nowTok()){ render(); advance(false); return; }
+    var a=ahead(p.t);
+    render();
+    toast('Token '+pad(p.t)+' back in queue · '+a+' before '+p.n+(p.src==='QR'?' (WhatsApp sent)':''));
+    if(p===mine){
+      bot('<div class="ticket"><div class="tk"><span style="font-size:12px;color:#46625e;font-weight:700">WELCOME BACK</span><b>'+pad(p.t)+'</b></div>'+
+        '<div class="row"><span>Child</span><span>'+esc(p.n)+'</span></div>'+
+        '<div class="row"><span>Children before you</span><span>'+a+'</span></div>'+
+        '<div class="row"><span>Estimated wait</span><span>~'+(a*MIN)+' min</span></div></div>'+
+        'You are back in the queue. Please stay at the clinic. ✅<span class="ur">آپ دوبارہ لائن میں ہیں، براہ کرم کلینک میں ہی رہیں۔</span>',700,function(){ checkMine() });
+    }
+  }
+
   function advance(skip){
     var cur=nowTok();
-    if(cur){ cur.s = skip ? 'skip' : 'done'; }
+    if(cur){ cur.s = skip ? 'skip' : 'done'; if(skip && cur!==mine) setTimeout(function(){ toast('Token '+pad(cur.t)+' skipped'+(cur.src==='QR'?' · WhatsApp sent: “Your turn has passed”':'')) },2700); }
     var nx=null; for(var i=0;i<S.length;i++){ if(S[i].s==='wait'||S[i].s==='near'){ nx=S[i]; break; } }
     if(nx){ nx.s='now'; if(nx!==mine) toast('Token '+pad(nx.t)+' called · '+nx.n+(nx.src==='QR'?' (WhatsApp sent)':'')); }
     else toast('Queue is empty');
@@ -446,11 +480,12 @@ footer a{color:var(--teal);font-weight:700;text-decoration:none}
       tot++;
       if(p.s==='wait'||p.s==='near') waitN++;
       if(p.s==='done') seenN++;
-      var lab={wait:['Waiting','p-wait'],near:['Near · msg sent','p-near'],now:['With doctor','p-now'],done:['Seen','p-done'],skip:['Skipped','p-wait']}[p.s];
+      var lab={wait:['Waiting','p-wait'],near:['Near · msg sent','p-near'],now:['With doctor','p-now'],done:['Seen','p-done'],skip:['Missed turn','p-skip']}[p.s];
+      if(p.late && p.s==='wait') lab=['Back · late','p-late'];
       var tr=document.createElement('tr');
       if(p.fresh) tr.className='newrow';
       if(p===mine) tr.className+=' mine';
-      tr.innerHTML='<td class="tok">'+pad(p.t)+'</td><td>'+esc(p.n)+'<small>'+esc(p.a)+'</small></td><td>'+esc(p.r)+'<small class="src">'+p.src+'</small></td><td><span class="pill '+lab[1]+'">'+lab[0]+'</span></td>';
+      tr.innerHTML='<td class="tok">'+pad(p.t)+'</td><td>'+esc(p.n)+'<small>'+esc(p.a)+'</small></td><td>'+esc(p.r)+'<small class="src">'+p.src+'</small></td><td><span class="pill '+lab[1]+'">'+lab[0]+'</span>'+(p.s==='skip'?'<button class="bback" data-back="'+p.t+'">↩ Arrived · add back</button>':'')+'</td>';
       rows.appendChild(tr);
     });
     var n=nowTok();
@@ -459,6 +494,7 @@ footer a{color:var(--teal);font-weight:700;text-decoration:none}
     $('sTotal').textContent=tot; $('sWait').textContent=waitN; $('sSeen').textContent=seenN;
   }
 
+  $('rows').addEventListener('click',function(e){ var b=e.target.closest('[data-back]'); if(b) bringBack(+b.dataset.back) });
   var tt;
   function toast(t){ $('toastTxt').textContent=t; var el=$('toast'); el.classList.add('on'); clearTimeout(tt); tt=setTimeout(function(){el.classList.remove('on')},2600); }
 
