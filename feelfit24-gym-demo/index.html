@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Member System · FeelFit 24 (Demo)</title>
+<meta name="description" content="Demo of a member + fee + WhatsApp update system for FeelFit 24, Satellite Town, Gujranwala. Built by AutoServe Tech.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Nastaliq+Urdu:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0d1526; --ink2:#4a5670; --mute:#8590a6; --line:#e4e8f0; --bg:#f3f5fa;
+  --navy:#0c1424; --blue:#2f6bff; --blue2:#5b8cff; --sky:#e9f0ff;
+  --lime:#b8f02a; --green:#14a05a; --green2:#e3f6ec; --amber:#f59e0b; --amber2:#fff4dc; --red:#e0483e; --red2:#fde8e6;
+  --wa:#075e54; --wa2:#25d366; --chat:#efe7dd; --me:#d9fdd3;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{overflow-x:hidden;background:var(--bg);color:var(--ink);font-family:'Plus Jakarta Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;border:0;cursor:pointer;background:none;color:inherit}
+.demo{background:var(--navy);color:#cfd8ea;font-size:12.5px;text-align:center;padding:8px 12px}
+.demo b{color:var(--lime)}
+header{display:flex;align-items:center;gap:14px;padding:14px 28px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.logo{width:44px;height:44px;border-radius:50%;background:var(--navy);display:grid;place-items:center;flex:none;color:#fff;font-weight:800;font-size:14px;letter-spacing:-.04em;box-shadow:0 6px 16px -6px rgba(12,20,36,.6)}
+.logo i{font-style:normal;color:var(--blue2)}
+.brand h1{font-size:17px;font-weight:800;letter-spacing:-.02em}
+.brand p{font-size:12px;color:var(--mute);font-weight:600}
+.tabs{margin-left:auto;display:none;gap:6px;background:var(--bg);padding:4px;border-radius:12px}
+.tab{padding:8px 14px;border-radius:9px;font-size:13px;font-weight:700;color:var(--ink2)}
+.tab.on{background:#fff;color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.restart{margin-left:12px;font-size:12px;font-weight:700;color:var(--ink2);border:1px solid var(--line);padding:8px 12px;border-radius:10px;background:#fff}
+.wrap{max-width:1320px;margin:0 auto;padding:24px 28px 40px;display:grid;grid-template-columns:390px 1fr;gap:28px;align-items:start}
+.hint{grid-column:1/-1;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 18px;font-size:13.5px;color:var(--ink2);display:flex;gap:10px;align-items:center}
+.hint b{color:var(--ink)}
+/* phone */
+.phonecol{position:sticky;top:96px;min-width:0}
+.dash{min-width:0}
+.cap{font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--mute);text-transform:uppercase;margin:0 0 10px 6px}
+.phone{background:#0b0b0d;border-radius:46px;padding:12px;box-shadow:0 30px 60px -25px rgba(12,20,36,.55)}
+.screen{border-radius:36px;overflow:hidden;background:var(--chat);height:720px;display:flex;flex-direction:column}
+.sbar{background:var(--wa);color:#fff;display:flex;justify-content:space-between;padding:10px 22px 4px;font-size:13px;font-weight:700}
+.wahead{background:var(--wa);color:#fff;display:flex;align-items:center;gap:10px;padding:8px 14px 12px}
+.wahead .av{width:38px;height:38px;border-radius:50%;background:var(--navy);display:grid;place-items:center;font-weight:800;font-size:12px;border:2px solid #fff}
+.wahead .av i{font-style:normal;color:var(--blue2)}
+.wahead b{font-size:15.5px;display:flex;align-items:center;gap:5px}
+.wahead small{font-size:11.5px;opacity:.85}
+.chat{flex:1;overflow-y:auto;padding:14px 12px 8px;display:flex;flex-direction:column;gap:6px;scroll-behavior:smooth}
+.day{align-self:center;background:#fff;color:#54656f;font-size:11.5px;padding:4px 10px;border-radius:8px;margin:4px 0;box-shadow:0 1px 1px rgba(0,0,0,.06)}
+.msg{max-width:84%;min-width:88px;padding:7px 10px 18px;border-radius:10px;font-size:13.8px;line-height:1.42;position:relative;box-shadow:0 1px 1px rgba(0,0,0,.08);animation:pop .25s ease-out}
+.msg.bot{align-self:flex-start;background:#fff;border-top-left-radius:2px}
+.msg.me{align-self:flex-end;background:var(--me);border-top-right-radius:2px}
+.msg .t{position:absolute;right:8px;bottom:4px;font-size:10.5px;color:#667781}
+.msg .ur{display:block;font-family:'Noto Nastaliq Urdu',serif;direction:rtl;text-align:right;font-size:13px;line-height:2;color:#3b4a54;margin-top:4px}
+.card{background:var(--sky);border-left:4px solid var(--blue);border-radius:8px;padding:8px 10px;margin:2px 0 6px}
+.card.warn{background:var(--amber2);border-left-color:var(--amber)}
+.card.ok{background:var(--green2);border-left-color:var(--green)}
+.card .row{display:flex;justify-content:space-between;font-size:12.5px;padding:2px 0;color:var(--ink2)}
+.card .row b{color:var(--ink)}
+@keyframes pop{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}
+.typing{align-self:flex-start;background:#fff;border-radius:10px;padding:10px 12px;display:none;gap:4px}
+.typing i{width:6px;height:6px;border-radius:50%;background:#9aa7b0;animation:b 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,60%,100%{opacity:.3}30%{opacity:1}}
+.chips{display:flex;gap:6px;padding:8px 10px;overflow-x:auto;background:#f0f2f5;border-top:1px solid #e2e5e9}
+.chip{white-space:nowrap;background:#fff;border:1px solid #d6dbe1;color:var(--wa);font-weight:700;font-size:12.5px;padding:8px 12px;border-radius:18px}
+.chip.main{background:var(--wa2);border-color:var(--wa2);color:#fff}
+.chip:disabled{opacity:.45}
+/* dashboard */
+.dash{background:#fff;border:1px solid var(--line);border-radius:24px;overflow:hidden}
+.dtop{background:var(--navy);color:#fff;padding:22px 26px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.dtop h2{font-size:20px;font-weight:800;letter-spacing:-.02em}
+.dtop p{font-size:12.5px;color:#9fb0cf;font-weight:600;margin-top:2px}
+.live{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--lime)}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 4px rgba(184,240,42,.2)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line)}
+.stat{padding:18px 22px;border-right:1px solid var(--line)}
+.stat:last-child{border-right:0}
+.stat b{display:block;font-size:26px;font-weight:800;letter-spacing:-.03em}
+.stat span{font-size:12px;color:var(--mute);font-weight:600}
+.stat.r b{color:var(--red)} .stat.g b{color:var(--green)}
+.sec{padding:20px 24px;border-bottom:1px solid var(--line)}
+.sec:last-child{border-bottom:0}
+.sh{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.sh h3{font-size:15px;font-weight:800}
+.sh small{font-size:12px;color:var(--mute);font-weight:600}
+.sh .r{margin-left:auto;display:flex;gap:6px}
+.bc{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end}
+.tpl{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.tpl button{font-size:12px;font-weight:700;padding:6px 10px;border-radius:8px;background:var(--bg);color:var(--ink2);border:1px solid var(--line)}
+.tpl button.on{background:var(--sky);color:var(--blue);border-color:#c9d8ff}
+textarea{width:100%;min-height:78px;resize:vertical;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;font-size:13.5px;color:var(--ink);outline:none}
+textarea:focus{border-color:var(--blue)}
+.bsend{background:var(--blue);color:#fff;font-weight:800;padding:13px 18px;border-radius:12px;font-size:14px;white-space:nowrap;box-shadow:0 8px 18px -8px rgba(47,107,255,.7)}
+.btn{font-size:12px;font-weight:800;padding:7px 11px;border-radius:9px;white-space:nowrap}
+.btn.rem{background:var(--sky);color:var(--blue)}
+.btn.paid{background:var(--green2);color:var(--green)}
+.btn.miss{background:var(--amber2);color:#9a6200}
+.btn.all{background:var(--ink);color:#fff}
+.filters{display:flex;gap:6px}
+.filters button{font-size:12px;font-weight:700;padding:6px 10px;border-radius:8px;color:var(--ink2)}
+.filters button.on{background:var(--ink);color:#fff}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:11px;letter-spacing:.08em;color:var(--mute);font-weight:800;text-transform:uppercase;padding:8px 8px;border-bottom:1px solid var(--line)}
+td{padding:10px 8px;border-bottom:1px solid #f0f2f6;font-size:13.5px;vertical-align:middle}
+td small{display:block;color:var(--mute);font-size:11.5px;font-weight:600}
+tr.me td{background:#f5f8ff}
+tr.me td:first-child{box-shadow:inset 3px 0 0 var(--blue)}
+tr.flash td{animation:fl 1.4s ease-out}
+@keyframes fl{from{background:#fff7c2}to{background:transparent}}
+.pill{display:inline-block;white-space:nowrap;font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:20px}
+.p-paid{background:var(--green2);color:var(--green)}
+.p-soon{background:var(--amber2);color:#9a6200}
+.p-over{background:var(--red2);color:var(--red)}
+.p-sent{background:var(--sky);color:var(--blue)}
+.acts{display:flex;gap:6px;justify-content:flex-end}
+.two{display:grid;grid-template-columns:1fr 1fr}
+.two .sec:first-child{border-right:1px solid var(--line)}
+.li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #f0f2f6;font-size:13.5px}
+.li:last-child{border-bottom:0}
+.li .av2{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;background:var(--sky);color:var(--blue);flex:none}
+.li small{display:block;color:var(--mute);font-size:11.5px;font-weight:600}
+.li .rt{margin-left:auto;font-size:12px;font-weight:700;color:var(--mute)}
+.li.new{animation:fl 1.6s ease-out}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;font-size:13.5px;font-weight:600;padding:12px 18px;border-radius:14px;opacity:0;transition:.3s;z-index:50;max-width:92vw;box-shadow:0 14px 30px -12px rgba(0,0,0,.5)}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.toast b{color:var(--lime)}
+footer{text-align:center;font-size:12px;color:var(--mute);padding:0 0 30px}
+@media(max-width:980px){
+  .wrap{grid-template-columns:1fr;padding:14px}
+  .tabs{display:flex}
+  header{padding:12px 14px}
+  .brand p{display:none}
+  .brand h1{font-size:15px;white-space:nowrap}
+  .tab{padding:7px 10px;font-size:12.5px}
+  .logo{width:38px;height:38px;font-size:12px}
+  .restart{display:none}
+  .phonecol{position:static}
+  .screen{height:calc(100vh - 230px);min-height:520px}
+  body[data-view=owner] .phonecol{display:none}
+  body[data-view=member] .dash{display:none}
+  .hint{display:none}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .stat:nth-child(2){border-right:0}
+  .stat:nth-child(1),.stat:nth-child(2){border-bottom:1px solid var(--line)}
+  .two{grid-template-columns:1fr}
+  .two .sec:first-child{border-right:0}
+  .bc{grid-template-columns:1fr}
+  .hide-m{display:none}
+  td,th{padding:9px 5px}
+  td{font-size:13px}
+  table{table-layout:fixed}
+  th:nth-child(1){width:34%} th:nth-child(3){width:24%} th:nth-child(4){width:22%} th:nth-child(5){width:20%}
+  .pill{font-size:10.5px;padding:3px 7px}
+  td b{word-break:break-word}
+  td small{white-space:nowrap}
+  .acts{flex-direction:column;align-items:stretch}
+  .btn{padding:6px 8px;text-align:center}
+  .sh .r{margin-left:0;width:100%}
+}
+</style>
+</head>
+<body data-view="member">
+<div class="demo"><b>DEMO</b> · Member &amp; fee system with WhatsApp updates for FeelFit 24 · messages are simulated · built by AutoServe Tech</div>
+<header>
+  <div class="logo">FF<i>24</i></div>
+  <div class="brand"><h1>FeelFit 24</h1><p>Member System · Block A, Satellite Town, Gujranwala</p></div>
+  <div class="tabs"><button class="tab on" data-v="member">Member's phone</button><button class="tab" data-v="owner">Owner screen</button></div>
+  <button class="restart" id="restart">↺ Restart demo</button>
+</header>
+
+<div class="wrap">
+  <div class="hint">👉 <span>Try it: on the right press <b>Send to all members</b>, or <b>Remind</b> next to <b>Ayesha Khan</b>. Then on the phone tap <b>Scan QR at entrance</b>. Everything the member sees on WhatsApp appears on the left.</span></div>
+
+  <div class="phonecol">
+    <div class="cap">Member's WhatsApp · Ayesha Khan</div>
+    <div class="phone"><div class="screen">
+      <div class="sbar"><span id="clock">7:42</span><span>●●●● 4G ▮</span></div>
+      <div class="wahead"><div class="av">FF<i>24</i></div><div><b>FeelFit 24 <svg width="14" height="14" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#25d366"/><path d="M7 12.5l3 3 7-7" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></b><small>Business account · Member desk</small></div></div>
+      <div class="chat" id="chat"></div>
+      <div class="chips" id="chips">
+        <button class="chip main" data-a="checkin">📷 Scan QR at entrance</button>
+        <button class="chip" data-a="fee">My fee status</button>
+        <button class="chip" data-a="time">Gym timings</button>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="dash">
+    <div class="dtop">
+      <div><h2>Owner screen</h2><p id="today">Today</p></div>
+      <div class="live"><i></i>Live</div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="sActive">128</b><span>Active members</span></div>
+      <div class="stat"><b id="sIn">14</b><span>Inside right now</span></div>
+      <div class="stat r"><b id="sDue">5</b><span>Fees due / overdue</span></div>
+      <div class="stat g"><b id="sColl">Rs 4.6 lac</b><span>Collected this month</span></div>
+    </div>
+
+    <div class="sec">
+      <div class="sh"><h3>📢 Send update to all members</h3><small>Timing change, closure, new batch: everyone gets it on WhatsApp</small></div>
+      <div class="tpl" id="tpl">
+        <button class="on" data-t="close">Closed tomorrow</button>
+        <button data-t="time">Timing change</button>
+        <button data-t="batch">New ladies batch</button>
+        <button data-t="offer">New Year offer</button>
+      </div>
+      <div class="bc">
+        <textarea id="bcText"></textarea>
+        <button class="bsend" id="bcSend">Send to 128 members ➤</button>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sh"><h3>💳 Fees</h3><small>Reminder goes on WhatsApp 3 days before the due date</small>
+        <div class="r"><div class="filters" id="flt"><button class="on" data-f="all">All</button><button data-f="due">Due</button><button data-f="paid">Paid</button></div></div>
+      </div>
+      <table>
+        <thead><tr><th>Member</th><th class="hide-m">Plan</th><th>Due</th><th>Status</th><th></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn all" id="remAll">Remind all due (WhatsApp)</button></div>
+    </div>
+
+    <div class="two">
+      <div class="sec">
+        <div class="sh"><h3>✅ Today's check-ins</h3><small>Member scans QR at the door</small></div>
+        <div id="ins"></div>
+      </div>
+      <div class="sec">
+        <div class="sh"><h3>💤 Not seen in 7+ days</h3><small>Bring them back before they quit</small></div>
+        <div id="miss"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<footer>Demo by <b>AutoServe Tech</b> · Danish · WhatsApp 0326-7760213</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function now(){var d=new Date(),h=d.getHours(),m=d.getMinutes();return ((h%12)||12)+':'+(m<10?'0':'')+m+' '+(h<12?'AM':'PM')}
+  function addDays(n){var d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})}
+  var TPL={
+    close:"Assalam o Alaikum! Tomorrow the gym will be closed from 6 AM to 12 PM for maintenance. Evening timings as usual. Sorry for the inconvenience. – FeelFit 24",
+    time:"Assalam o Alaikum! From Monday, ladies timings will be 10 AM – 4 PM and gents 5 PM – 12 AM. – FeelFit 24",
+    batch:"New ladies morning batch starting Monday 9 AM with our female trainer. Reply YES to book your slot. – FeelFit 24",
+    offer:"New Year offer 🎉 Pay 3 months, get 2 weeks free. Valid till 5 January. – FeelFit 24"
+  };
+  var M,ins,missL,mineIdx,flt='all',started=false;
+  function seed(){
+    M=[
+      {n:'Ayesha Khan',p:'Monthly · Rs 5,000',due:3,s:'soon',me:true,ph:'0300-xxx1122'},
+      {n:'Hira Butt',p:'Monthly · Rs 5,000',due:-2,s:'over'},
+      {n:'Sana Iqbal',p:'3 months · Rs 13,500',due:1,s:'soon'},
+      {n:'Mehwish Ali',p:'Monthly · Rs 5,000',due:-5,s:'over'},
+      {n:'Zara Ahmed',p:'Monthly + trainer',due:2,s:'soon'},
+      {n:'Fatima Noor',p:'6 months · Rs 25,000',due:41,s:'paid'},
+      {n:'Iqra Shah',p:'Monthly · Rs 5,000',due:18,s:'paid'},
+      {n:'Maham Riaz',p:'3 months · Rs 13,500',due:63,s:'paid'}
+    ];
+    ins=[{n:'Fatima Noor',t:'6:58 PM',d:21},{n:'Iqra Shah',t:'7:05 PM',d:12},{n:'Maham Riaz',t:'7:21 PM',d:16}];
+    missL=[{n:'Hira Butt',d:9},{n:'Rabia Saleem',d:12},{n:'Noor ul Ain',d:15}];
+  }
+  function renderRows(){
+    var tb=$('rows');tb.innerHTML='';var due=0;
+    M.forEach(function(m,i){
+      if(flt==='due'&&m.s==='paid')return; if(flt==='paid'&&m.s!=='paid')return;
+      if(m.s!=='paid')due++;
+      var lab={paid:['Paid','p-paid'],soon:['Due soon','p-soon'],over:['Overdue','p-over']}[m.s];
+      if(m.sent&&m.s!=='paid')lab=['Reminded','p-sent'];
+      var dtext=m.due>=0?('in '+m.due+' day'+(m.due===1?'':'s')):(Math.abs(m.due)+' days late');
+      var tr=document.createElement('tr');if(m.me)tr.className='me';if(m.flash){tr.className+=' flash';m.flash=false}
+      tr.innerHTML='<td><b>'+esc(m.n)+'</b>'+(m.me?'<small>📱 demo phone</small>':'')+'</td><td class="hide-m">'+esc(m.p)+'</td><td>'+addDays(m.due)+'<small>'+(m.s==='paid'?'next fee':dtext)+'</small></td><td><span class="pill '+lab[1]+'">'+lab[0]+'</span></td><td><div class="acts">'+(m.s!=='paid'?'<button class="btn rem" data-r="'+i+'">Remind</button><button class="btn paid" data-p="'+i+'">Paid</button>':'')+'</div></td>';
+      tb.appendChild(tr);
+    });
+    var d=M.filter(function(m){return m.s!=='paid'}).length;$('sDue').textContent=d;
+  }
+  function renderIns(){var b=$('ins');b.innerHTML='';ins.slice().reverse().forEach(function(x,k){var e=document.createElement('div');e.className='li'+(x.fresh?' new':'');x.fresh=false;e.innerHTML='<div class="av2">'+x.n.split(' ').map(function(w){return w[0]}).join('')+'</div><div><b>'+esc(x.n)+'</b><small>Visit '+x.d+' this month</small></div><div class="rt">'+x.t+'</div>';b.appendChild(e)})}
+  function renderMiss(){var b=$('miss');b.innerHTML='';missL.forEach(function(x,i){var e=document.createElement('div');e.className='li';e.innerHTML='<div class="av2" style="background:var(--amber2);color:#9a6200">'+x.n.split(' ').map(function(w){return w[0]}).join('').slice(0,2)+'</div><div><b>'+esc(x.n)+'</b><small>Last visit '+x.d+' days ago</small></div><div class="rt">'+(x.sent?'<span class="pill p-sent">Message sent</span>':'<button class="btn miss" data-m="'+i+'">Send "We miss you"</button>')+'</div>';b.appendChild(e)})}
+  function render(){renderRows();renderIns();renderMiss()}
+  var tt;function toast(h){var t=$('toast');t.innerHTML=h;t.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('on')},3200)}
+  var chat=$('chat');
+  function scroll(){chat.scrollTop=chat.scrollHeight}
+  function typing(on){var t=$('typ');if(t)t.style.display=on?'flex':'none';if(on){chat.appendChild(t);scroll()}}
+  function bot(html,delay,cb){typing(true);setTimeout(function(){typing(false);var m=document.createElement('div');m.className='msg bot';m.innerHTML=html+'<span class="t">'+now()+'</span>';chat.appendChild(m);scroll();cb&&cb()},delay||700)}
+  function me(text){var m=document.createElement('div');m.className='msg me';m.innerHTML=esc(text)+'<span class="t">'+now()+' ✓✓</span>';chat.appendChild(m);scroll()}
+  function startChat(){
+    chat.innerHTML='<div class="day">Earlier</div>';
+    var w=document.createElement('div');w.className='msg bot';
+    w.innerHTML='Welcome to <b>FeelFit 24</b>, Ayesha! 💪<div class="card"><div class="row"><span>Plan</span><b>Monthly</b></div><div class="row"><span>Fee</span><b>Rs 5,000</b></div><div class="row"><span>Next fee date</span><b>'+addDays(3)+'</b></div></div>Scan the QR at the entrance every time you come. Updates about timings will come here.<span class="ur">فیل فٹ 24 میں خوش آمدید! اوقات کی ہر تبدیلی کی اطلاع یہیں ملے گی۔</span><span class="t">9:14 AM</span>';
+    chat.appendChild(w);
+    var d=document.createElement('div');d.className='day';d.textContent='Today';chat.appendChild(d);
+    var t=document.createElement('div');t.className='typing';t.id='typ';t.innerHTML='<i></i><i></i><i></i>';chat.appendChild(t);
+    scroll();
+  }
+  // broadcast
+  var curT='close';
+  function setTpl(k){curT=k;$('bcText').value=TPL[k];document.querySelectorAll('#tpl button').forEach(function(b){b.classList.toggle('on',b.dataset.t===k)})}
+  $('tpl').addEventListener('click',function(e){var b=e.target.closest('button');if(b)setTpl(b.dataset.t)});
+  $('bcSend').addEventListener('click',function(){
+    var txt=$('bcText').value.trim();if(!txt)return;
+    toast('📢 Sent on WhatsApp to <b>128 members</b>');
+    bot('<div class="card warn"><b>📢 Update from FeelFit 24</b></div>'+esc(txt).replace(/\n/g,'<br>'),900);
+  });
+  // fees
+  $('rows').addEventListener('click',function(e){
+    var r=e.target.closest('[data-r]'),p=e.target.closest('[data-p]');
+    if(r){var m=M[+r.dataset.r];m.sent=true;m.flash=true;renderRows();toast('💳 Fee reminder sent to <b>'+esc(m.n)+'</b> on WhatsApp');
+      if(m.me)bot('Assalam o Alaikum Ayesha! 🌸 A friendly reminder:<div class="card warn"><div class="row"><span>Monthly fee</span><b>Rs 5,000</b></div><div class="row"><span>Due date</span><b>'+addDays(m.due)+'</b></div></div>You can pay at reception, or by JazzCash / bank transfer and send the screenshot here.<span class="ur">آپ کی فیس کی تاریخ قریب ہے۔ ریسپشن پر یا جیز کیش سے ادا کر سکتی ہیں۔</span>',900)}
+    if(p){var m=M[+p.dataset.p];m.s='paid';m.due=m.due+30;m.sent=false;m.flash=true;renderRows();toast('✅ Payment saved · receipt sent to <b>'+esc(m.n)+'</b>');
+      if(m.me)bot('<div class="card ok"><b>✅ Payment received</b><div class="row"><span>Amount</span><b>Rs 5,000</b></div><div class="row"><span>Next fee date</span><b>'+addDays(m.due)+'</b></div></div>JazakAllah Ayesha! See you at the gym 💪',900)}
+  });
+  $('remAll').addEventListener('click',function(){var n=0,mine=false;M.forEach(function(m){if(m.s!=='paid'&&!m.sent){m.sent=true;m.flash=true;n++;if(m.me)mine=true}});renderRows();toast(n?('💳 Reminders sent to <b>'+n+' members</b>'):'All due members already reminded');
+    if(mine)bot('Assalam o Alaikum Ayesha! 🌸 Your monthly fee of <b>Rs 5,000</b> is due on <b>'+addDays(3)+'</b>. Pay at reception or by JazzCash.',900)});
+  $('flt').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;flt=b.dataset.f;document.querySelectorAll('#flt button').forEach(function(x){x.classList.toggle('on',x===b)});renderRows()});
+  $('miss').addEventListener('click',function(e){var b=e.target.closest('[data-m]');if(!b)return;var x=missL[+b.dataset.m];x.sent=true;renderMiss();toast('💬 "We miss you" sent to <b>'+esc(x.n)+'</b>')});
+  // member actions
+  var visits=17;
+  $('chips').addEventListener('click',function(e){
+    var b=e.target.closest('.chip');if(!b)return;var a=b.dataset.a;
+    if(a==='checkin'){
+      me('IN 📷');visits++;
+      bot('Welcome Ayesha! ✅ Checked in at <b>'+now()+'</b>.<div class="card ok"><div class="row"><span>Visits this month</span><b>'+visits+'</b></div><div class="row"><span>Fee status</span><b>'+(M[0].s==='paid'?'Paid ✔':'Due '+addDays(M[0].due))+'</b></div></div>Have a great workout! 💪',800,function(){
+        ins.push({n:'Ayesha Khan',t:now(),d:visits,fresh:true});renderIns();$('sIn').textContent=+$('sIn').textContent+1;toast('✅ <b>Ayesha Khan</b> checked in');
+      });
+    } else if(a==='fee'){
+      me('Fee status');
+      var m=M[0];bot(m.s==='paid'?'Your fee is <b>paid</b> ✔ Next fee date: <b>'+addDays(m.due)+'</b>.':'Your monthly fee of <b>Rs 5,000</b> is due on <b>'+addDays(m.due)+'</b>. You can pay at reception or by JazzCash.',700);
+    } else if(a==='time'){
+      me('Timings');
+      bot('🕒 <b>FeelFit 24 timings</b><br>Open 24 hours, 7 days a week.<br>If anything changes, you will get a message here first.<br>📍 Block A, Satellite Town, Gujranwala',700);
+    }
+  });
+  // tabs
+  function setView(v){document.body.dataset.view=v;document.querySelectorAll('.tab').forEach(function(t){t.classList.toggle('on',t.dataset.v===v)});if(window.innerWidth<=980)window.scrollTo(0,0);if(v==='member')setTimeout(scroll,50)}
+  document.querySelectorAll('.tab').forEach(function(t){t.addEventListener('click',function(){setView(t.dataset.v)})});
+  function clock(){var d=new Date(),h=d.getHours(),m=d.getMinutes();$('clock').textContent=((h%12)||12)+':'+(m<10?'0':'')+m}
+  function init(){seed();render();startChat();setTpl('close');visits=17;$('sIn').textContent='14';
+    $('today').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})+' · Block A, Satellite Town';clock()}
+  $('restart').addEventListener('click',init);
+  setInterval(clock,20000);
+  var q=new URLSearchParams(location.search).get('view');
+  init();
+  if(q==='owner')setView('owner');else setView('member');
+})();
+</script>
+</body>
+</html>
