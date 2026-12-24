@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QR Token System · Dr. Tayyab Arif Butt, Salamat Hospital (Demo)</title>
+<meta name="description" content="Demo of a QR + WhatsApp token system for Dr. Tayyab Arif Butt, Salamat Hospital, Gujranwala. Built by AutoServe Tech.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Nastaliq+Urdu:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#10302c; --ink2:#46625e; --mute:#7b918d; --line:#e3ebe8;
+  --teal:#0f766e; --teal2:#14b8a6; --mint:#e7f6f2; --sun:#f59e0b; --sun2:#fff4dc;
+  --rose:#e11d48; --bg:#f4f8f6; --card:#fff;
+  --wa:#075e54; --wa2:#25d366; --wabg:#efe7dd; --out:#d9fdd3;
+  --r:18px; --sh:0 10px 30px -12px rgba(16,48,44,.25);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg)}
+body{font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;min-height:100vh}
+.ur{font-family:"Noto Nastaliq Urdu",serif;direction:rtl;line-height:2.1}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input{font:inherit}
+
+/* top */
+.demo-bar{background:var(--ink);color:#d6efe9;font-size:12.5px;text-align:center;padding:7px 12px}
+.demo-bar b{color:#fff}
+header.top{display:flex;align-items:center;gap:14px;padding:16px clamp(16px,4vw,40px);background:#fff;border-bottom:1px solid var(--line)}
+.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--teal),var(--teal2));display:grid;place-items:center;flex:none;box-shadow:0 6px 16px -6px rgba(15,118,110,.6)}
+.brand h1{font-size:17px;font-weight:800;letter-spacing:-.01em;line-height:1.2}
+.brand p{font-size:12.5px;color:var(--ink2)}
+.tabs{margin-left:auto;display:flex;gap:6px;background:var(--bg);padding:5px;border-radius:999px;border:1px solid var(--line)}
+.tab{padding:9px 16px;border-radius:999px;font-size:13.5px;font-weight:700;color:var(--ink2);white-space:nowrap}
+.tab.on{background:var(--ink);color:#fff}
+.tab .n{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:rgba(15,118,110,.12);color:var(--teal);font-size:11px;margin-right:6px}
+.tab.on .n{background:rgba(255,255,255,.18);color:#fff}
+.t-desk{display:inline}.t-mob{display:none}
+
+main{padding:28px clamp(14px,4vw,40px) 60px;max-width:1240px;margin:0 auto}
+.view{display:none}.view.on{display:block}
+
+/* intro strip */
+.intro{display:flex;gap:18px;align-items:flex-start;margin-bottom:22px}
+.intro h2{font-size:clamp(22px,2.6vw,30px);font-weight:800;letter-spacing:-.02em;line-height:1.15}
+.intro p{color:var(--ink2);font-size:14.5px;margin-top:6px;max-width:640px;line-height:1.55}
+.hint{margin-left:auto;background:var(--sun2);border:1px solid #fde3a7;color:#7a4b00;border-radius:14px;padding:10px 14px;font-size:13px;max-width:330px;line-height:1.45}
+
+/* live layout */
+.live{display:grid;grid-template-columns:380px 1fr;gap:28px;align-items:start}
+
+/* phone */
+.phone{width:100%;max-width:380px;margin:0 auto;background:#111;border-radius:42px;padding:12px;box-shadow:var(--sh),0 0 0 1px #2a2a2a inset}
+.screen{background:var(--wabg);border-radius:32px;overflow:hidden;height:720px;display:flex;flex-direction:column;position:relative}
+.status{display:flex;justify-content:space-between;align-items:center;padding:10px 22px 4px;font-size:12px;font-weight:700;color:#fff;background:var(--wa)}
+.wahead{background:var(--wa);color:#fff;display:flex;align-items:center;gap:10px;padding:8px 14px 12px}
+.wahead .av{width:38px;height:38px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none}
+.wahead b{font-size:15px;display:flex;align-items:center;gap:5px}
+.wahead small{font-size:11.5px;opacity:.85}
+.chat{flex:1;overflow-y:auto;padding:14px 12px 10px;display:flex;flex-direction:column;gap:6px;background-image:radial-gradient(rgba(0,0,0,.035) 1px,transparent 1px);background-size:14px 14px}
+.sys{align-self:center;background:#fff6c9;color:#5b4a00;font-size:11.5px;padding:6px 10px;border-radius:8px;text-align:center;max-width:88%;margin:4px 0;box-shadow:0 1px 0 rgba(0,0,0,.06)}
+.msg{max-width:84%;padding:7px 10px 18px;border-radius:10px;font-size:14px;line-height:1.42;position:relative;box-shadow:0 1px 0 rgba(0,0,0,.08);word-wrap:break-word;animation:pop .25s ease-out}
+.msg .tm{position:absolute;right:8px;bottom:3px;font-size:10px;color:#667781}
+.msg{min-width:88px}
+.msg.in{align-self:flex-start;background:#fff;border-top-left-radius:2px}
+.msg.out{align-self:flex-end;background:var(--out);border-top-right-radius:2px}
+.msg.out .tm::after{content:" ✓✓";color:#53bdeb}
+.msg .ur{font-size:13px;display:block;margin-top:2px;color:#3b4a54}
+@keyframes pop{from{transform:translateY(6px) scale(.98);opacity:0}to{transform:none;opacity:1}}
+.typing{align-self:flex-start;background:#fff;border-radius:10px;padding:10px 14px;display:flex;gap:4px}
+.typing i{width:6px;height:6px;border-radius:50%;background:#9aa7ad;animation:blink 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes blink{0%,80%,100%{opacity:.3}40%{opacity:1}}
+.ticket{background:linear-gradient(160deg,#ffffff,#f1fbf8);border:1px solid #cdeee6;border-radius:12px;padding:12px;margin:2px 0 4px}
+.ticket .tk{display:flex;align-items:baseline;gap:8px}
+.ticket .tk b{font-size:34px;letter-spacing:-.02em;color:var(--teal);line-height:1}
+.ticket .row{display:flex;justify-content:space-between;font-size:12.5px;color:var(--ink2);padding:5px 0;border-top:1px dashed #cfe3dd}
+.ticket .row:first-of-type{margin-top:8px}
+.ticket .row span:last-child{font-weight:700;color:var(--ink)}
+.alert{border-left:4px solid var(--sun);}
+.alert.go{border-left-color:var(--rose)}
+.alert.miss{border-left-color:#d9534f}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:4px 10px 8px;justify-content:flex-end}
+.chip{background:#fff;border:1px solid #cfe3dd;color:var(--wa);font-size:12.5px;font-weight:700;padding:7px 11px;border-radius:999px;box-shadow:0 1px 0 rgba(0,0,0,.05)}
+.chip:active{transform:scale(.97)}
+.composer{display:flex;gap:8px;padding:8px 10px 12px;background:transparent;align-items:center}
+.composer .box{flex:1;background:#fff;border-radius:24px;display:flex;align-items:center;padding:0 14px;height:44px;box-shadow:0 1px 0 rgba(0,0,0,.06)}
+.composer input{border:0;outline:0;width:100%;font-size:14.5px;background:transparent}
+.send{width:44px;height:44px;border-radius:50%;background:var(--wa2);display:grid;place-items:center;flex:none;box-shadow:0 4px 10px -4px rgba(37,211,102,.8)}
+.send:disabled{opacity:.45}
+.reset{display:block;margin:12px auto 0;font-size:12.5px;color:var(--ink2);text-decoration:underline}
+
+/* reception */
+.desk{background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:var(--sh);overflow:hidden}
+.desk-h{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.desk-h h3{font-size:16px;font-weight:800}
+.desk-h small{color:var(--mute);font-size:12.5px}
+.live-dot{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--teal)}
+.live-dot i{width:8px;height:8px;border-radius:50%;background:var(--teal2);box-shadow:0 0 0 4px rgba(20,184,166,.2)}
+.now{display:grid;grid-template-columns:1fr auto;gap:16px;padding:20px;background:linear-gradient(135deg,#0f766e,#0b5f59);color:#fff;align-items:center}
+.now .lbl{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.8;font-weight:700}
+.now .num{font-size:64px;font-weight:800;line-height:1;letter-spacing:-.03em;margin-top:4px}
+.now .who{font-size:15px;opacity:.95;margin-top:4px}
+.btns{display:flex;flex-direction:column;gap:8px}
+.bnext{background:#fff;color:var(--teal);font-weight:800;padding:14px 22px;border-radius:14px;font-size:16px;box-shadow:0 8px 20px -8px rgba(0,0,0,.4)}
+.bnext:active{transform:scale(.98)}
+.bghost{background:rgba(255,255,255,.12);color:#fff;font-weight:700;padding:9px 14px;border-radius:12px;font-size:13px;border:1px solid rgba(255,255,255,.25)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line)}
+.stat{padding:14px 18px;border-right:1px solid var(--line)}
+.stat:last-child{border-right:0}
+.stat b{font-size:22px;font-weight:800;display:block}
+.stat span{font-size:12px;color:var(--mute)}
+.qhead{display:flex;align-items:center;padding:14px 20px 6px}
+.qhead h4{font-size:14px;font-weight:800}
+.walk{margin-left:auto;font-size:13px;font-weight:700;color:var(--teal);background:var(--mint);padding:8px 12px;border-radius:10px}
+.walkform{display:none;gap:8px;padding:6px 20px 10px}
+.walkform.on{display:flex;flex-wrap:wrap}
+.wtype{display:flex;gap:6px;width:100%}
+.wtype label{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:8px;font-size:13px;font-weight:700;color:var(--ink2);cursor:pointer}
+.wtype input{display:none}
+.wtype label:has(input:checked){background:var(--mint);border-color:var(--teal);color:var(--teal)}
+.walkform .wph{flex:0 1 200px}
+@media(max-width:720px){.walkform input[type=text],.walkform input[type=tel]{flex:1 1 100%}.walkform button{flex:1 1 100%;padding:11px}}
+.walkform input[type=text],.walkform input[type=tel]{flex:1;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}
+.walkform button{background:var(--ink);color:#fff;border-radius:10px;padding:0 16px;font-weight:700;font-size:13px}
+.walkform button{min-height:42px}
+table{width:100%;border-collapse:collapse}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);text-align:left;padding:8px 20px;font-weight:700}
+td{padding:11px 20px;border-top:1px solid var(--line);font-size:14px;vertical-align:middle}
+td.tok{font-weight:800;color:var(--teal);font-size:15px;width:70px}
+td small{display:block;color:var(--mute);font-size:12px}
+.pill{display:inline-block;font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:999px;white-space:nowrap}
+.p-wait{background:#eef2f1;color:var(--ink2)}
+.p-near{background:var(--sun2);color:#8a5a00}
+.p-skip{background:#fde8e6;color:#a3362a}
+tr.seen td{opacity:.55}
+.p-late{background:#e8eefc;color:#2f4f9a}
+.bback{display:block;margin-top:6px;font:inherit;font-size:11.5px;font-weight:700;color:#fff;background:#0f7a6c;border:0;border-radius:8px;padding:5px 9px;cursor:pointer;white-space:nowrap}
+.bback:hover{filter:brightness(1.08)}
+.p-now{background:#fde7ec;color:var(--rose)}
+.p-done{background:var(--mint);color:var(--teal)}
+.src{font-size:11.5px;color:var(--mute)}
+tr.newrow td{background:#fffbea}
+tr.mine td.tok::after{content:"Parent's phone";display:block;font-size:10px;font-weight:700;color:#b45309;letter-spacing:.02em;margin-top:2px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:12px 16px;border-radius:14px;font-size:13.5px;box-shadow:var(--sh);opacity:0;transition:.3s;z-index:50;max-width:min(92vw,520px);display:flex;gap:10px;align-items:center}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.toast .wa{width:26px;height:26px;border-radius:50%;background:var(--wa2);display:grid;place-items:center;flex:none}
+
+/* poster */
+.posterwrap{display:grid;grid-template-columns:minmax(0,520px) 1fr;gap:36px;align-items:start}
+.poster{background:#fff;border-radius:22px;box-shadow:var(--sh);overflow:hidden;border:1px solid var(--line)}
+.poster .ph{background:linear-gradient(150deg,#0f766e,#115e59 60%,#0b4b46);color:#fff;padding:28px 28px 70px;position:relative}
+.poster .ph .cl{display:flex;align-items:center;gap:12px}
+.poster .ph .cl .logo{background:#fff}
+.poster .ph h3{font-size:18px;font-weight:800;line-height:1.2}
+.poster .ph p{font-size:12.5px;opacity:.85}
+.poster .big{font-size:38px;font-weight:800;letter-spacing:-.025em;line-height:1.05;margin-top:24px}
+.poster .big em{font-style:normal;color:#fcd34d}
+.poster .ph .ur{font-size:22px;margin-top:6px;opacity:.95;text-align:left}
+.qrcard{background:#fff;margin:-50px auto 0;width:250px;border-radius:20px;padding:16px;box-shadow:0 18px 40px -16px rgba(0,0,0,.35);text-align:center;position:relative}
+.qrcard svg{width:100%;height:auto;display:block}
+.qrcard b{display:block;margin-top:8px;font-size:13px;letter-spacing:.14em;color:var(--teal)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:22px 22px 8px}
+.step{background:var(--bg);border-radius:14px;padding:12px;text-align:center}
+.step .sn{width:28px;height:28px;border-radius:50%;background:var(--teal);color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center;margin:0 auto 6px}
+.step b{font-size:13px;display:block;line-height:1.3}
+.step .ur{font-size:12px;line-height:1.9;display:block;text-align:center}
+.pfoot{display:flex;justify-content:space-between;align-items:center;padding:14px 22px 20px;font-size:12px;color:var(--ink2);gap:10px}
+.pfoot b{color:var(--ink)}
+.side h2{font-size:clamp(22px,2.6vw,30px);font-weight:800;letter-spacing:-.02em;line-height:1.15}
+.side p{color:var(--ink2);font-size:15px;line-height:1.6;margin-top:10px}
+.benefits{list-style:none;margin-top:20px;display:grid;gap:12px}
+.benefits li{display:flex;gap:12px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px}
+.benefits .ic{width:36px;height:36px;border-radius:12px;background:var(--mint);display:grid;place-items:center;flex:none;font-size:18px}
+.benefits b{display:block;font-size:14.5px}
+.benefits span{font-size:13.5px;color:var(--ink2);line-height:1.5}
+.cta{display:inline-flex;align-items:center;gap:8px;margin-top:22px;background:var(--ink);color:#fff;padding:13px 18px;border-radius:14px;font-weight:700;font-size:14.5px}
+.cta.alt{background:#fff;color:var(--ink);border:1px solid var(--line);margin-left:8px}
+
+footer{text-align:center;color:var(--mute);font-size:12.5px;padding:10px 16px 40px}
+footer a{color:var(--teal);font-weight:700;text-decoration:none}
+
+@media (max-width:980px){
+  .live{grid-template-columns:1fr}
+  .posterwrap{grid-template-columns:1fr}
+  .hint{display:none}
+}
+@media (max-width:720px){
+  header.top{flex-wrap:wrap;padding:12px 14px}
+  .tabs{margin-left:0;width:100%;justify-content:space-between}
+  .tab{padding:8px 10px;font-size:12.5px;flex:1;text-align:center}
+  .tab .n{display:none}
+  .t-desk{display:none}.t-mob{display:inline}
+  main{padding:18px 12px 50px}
+  .live .desk{display:none}
+  .live.show-desk .desk{display:block}
+  .live.show-desk .phonecol{display:none}
+  .phone{border-radius:0;padding:0;background:none;box-shadow:none;max-width:none}
+  .screen{border-radius:20px;height:calc(100vh - 210px);min-height:560px;box-shadow:var(--sh)}
+  .intro{margin-bottom:10px}
+  .intro p{display:none}
+  .intro h2{font-size:18px}
+  .dlong{display:none}
+  .screen{height:calc(100vh - 230px)}
+  .now .num{font-size:52px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .stat:nth-child(2){border-right:0}
+  .stat:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  th:nth-child(3),td:nth-child(3){display:none}
+  td,th{padding-left:14px;padding-right:14px}
+  .poster .big{font-size:31px}
+  .steps{gap:8px;padding:18px 14px 6px}
+  .cta.alt{margin-left:0;margin-top:10px}
+}
+@media print{
+  .demo-bar,header.top,.intro,.side,footer,.toast{display:none!important}
+  main{padding:0}
+  #v-poster{display:block!important}
+  .posterwrap{display:block}
+  .poster{box-shadow:none;border:0;max-width:none}
+}
+</style>
+</head>
+<body>
+<div class="demo-bar"><b>Demo</b> by AutoServe Tech for Dr. Tayyab Arif Butt<span class="dlong"> · Messages are simulated here; the real system sends them on WhatsApp.</span></div>
+
+<header class="top">
+  <div class="logo" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="6.2" r="2.6" fill="#fff"/><path d="M12 21s-6.5-4-6.5-8.6A3.4 3.4 0 0 1 12 10.5a3.4 3.4 0 0 1 6.5 1.9C18.5 17 12 21 12 21z" fill="#fff"/></svg></div>
+  <div class="brand">
+    <h1>Dr. Tayyab Arif Butt</h1>
+    <p>QR Token System · Salamat Hospital, Gujranwala</p>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button class="tab" data-v="poster"><span class="n">1</span>QR Poster</button>
+    <button class="tab" data-v="live" id="tab-live"><span class="n">2</span><span class="t-desk">Live demo</span><span class="t-mob">Parent</span></button>
+    <button class="tab" data-v="desk" id="tab-desk"><span class="n">3</span>Reception</button>
+  </nav>
+</header>
+
+<main>
+  <!-- POSTER -->
+  <section class="view" id="v-poster">
+    <div class="posterwrap">
+      <div class="poster" id="poster">
+        <div class="ph">
+          <div class="cl"><div class="logo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="6.2" r="2.6" fill="#0f766e"/><path d="M12 21s-6.5-4-6.5-8.6A3.4 3.4 0 0 1 12 10.5a3.4 3.4 0 0 1 6.5 1.9C18.5 17 12 21 12 21z" fill="#0f766e"/></svg></div><div><h3>Dr. Tayyab Arif Butt</h3><p>Child Specialist · Salamat Hospital</p></div></div>
+          <div class="big">No more waiting <em>in line.</em></div>
+          <div class="ur">لائن میں انتظار ختم — ٹوکن واٹس ایپ پر لیں</div>
+        </div>
+        <div class="qrcard"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 39 39" shape-rendering="crispEdges"><rect width="39" height="39" fill="#fff"/><path d="M1 1h1v1h-1zM2 1h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM7 1h1v1h-1zM10 1h1v1h-1zM12 1h1v1h-1zM14 1h1v1h-1zM15 1h1v1h-1zM18 1h1v1h-1zM19 1h1v1h-1zM20 1h1v1h-1zM21 1h1v1h-1zM23 1h1v1h-1zM24 1h1v1h-1zM25 1h1v1h-1zM29 1h1v1h-1zM31 1h1v1h-1zM32 1h1v1h-1zM33 1h1v1h-1zM34 1h1v1h-1zM35 1h1v1h-1zM36 1h1v1h-1zM37 1h1v1h-1zM1 2h1v1h-1zM7 2h1v1h-1zM11 2h1v1h-1zM12 2h1v1h-1zM14 2h1v1h-1zM16 2h1v1h-1zM17 2h1v1h-1zM19 2h1v1h-1zM23 2h1v1h-1zM28 2h1v1h-1zM29 2h1v1h-1zM31 2h1v1h-1zM37 2h1v1h-1zM1 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM7 3h1v1h-1zM9 3h1v1h-1zM10 3h1v1h-1zM11 3h1v1h-1zM13 3h1v1h-1zM15 3h1v1h-1zM16 3h1v1h-1zM17 3h1v1h-1zM19 3h1v1h-1zM20 3h1v1h-1zM22 3h1v1h-1zM24 3h1v1h-1zM27 3h1v1h-1zM28 3h1v1h-1zM31 3h1v1h-1zM33 3h1v1h-1zM34 3h1v1h-1zM35 3h1v1h-1zM37 3h1v1h-1zM1 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM7 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM11 4h1v1h-1zM13 4h1v1h-1zM14 4h1v1h-1zM17 4h1v1h-1zM18 4h1v1h-1zM19 4h1v1h-1zM23 4h1v1h-1zM24 4h1v1h-1zM25 4h1v1h-1zM26 4h1v1h-1zM29 4h1v1h-1zM31 4h1v1h-1zM33 4h1v1h-1zM34 4h1v1h-1zM35 4h1v1h-1zM37 4h1v1h-1zM1 5h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM7 5h1v1h-1zM9 5h1v1h-1zM10 5h1v1h-1zM13 5h1v1h-1zM14 5h1v1h-1zM19 5h1v1h-1zM20 5h1v1h-1zM21 5h1v1h-1zM24 5h1v1h-1zM25 5h1v1h-1zM26 5h1v1h-1zM27 5h1v1h-1zM31 5h1v1h-1zM33 5h1v1h-1zM34 5h1v1h-1zM35 5h1v1h-1zM37 5h1v1h-1zM1 6h1v1h-1zM7 6h1v1h-1zM9 6h1v1h-1zM10 6h1v1h-1zM14 6h1v1h-1zM17 6h1v1h-1zM21 6h1v1h-1zM23 6h1v1h-1zM25 6h1v1h-1zM26 6h1v1h-1zM27 6h1v1h-1zM28 6h1v1h-1zM31 6h1v1h-1zM37 6h1v1h-1zM1 7h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM9 7h1v1h-1zM11 7h1v1h-1zM13 7h1v1h-1zM15 7h1v1h-1zM17 7h1v1h-1zM19 7h1v1h-1zM21 7h1v1h-1zM23 7h1v1h-1zM25 7h1v1h-1zM27 7h1v1h-1zM29 7h1v1h-1zM31 7h1v1h-1zM32 7h1v1h-1zM33 7h1v1h-1zM34 7h1v1h-1zM35 7h1v1h-1zM36 7h1v1h-1zM37 7h1v1h-1zM9 8h1v1h-1zM10 8h1v1h-1zM13 8h1v1h-1zM17 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM23 8h1v1h-1zM24 8h1v1h-1zM25 8h1v1h-1zM29 8h1v1h-1zM1 9h1v1h-1zM3 9h1v1h-1zM4 9h1v1h-1zM5 9h1v1h-1zM6 9h1v1h-1zM7 9h1v1h-1zM10 9h1v1h-1zM11 9h1v1h-1zM13 9h1v1h-1zM14 9h1v1h-1zM15 9h1v1h-1zM18 9h1v1h-1zM21 9h1v1h-1zM23 9h1v1h-1zM25 9h1v1h-1zM26 9h1v1h-1zM27 9h1v1h-1zM28 9h1v1h-1zM31 9h1v1h-1zM32 9h1v1h-1zM33 9h1v1h-1zM34 9h1v1h-1zM35 9h1v1h-1zM1 10h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM9 10h1v1h-1zM14 10h1v1h-1zM15 10h1v1h-1zM16 10h1v1h-1zM17 10h1v1h-1zM18 10h1v1h-1zM19 10h1v1h-1zM20 10h1v1h-1zM21 10h1v1h-1zM23 10h1v1h-1zM24 10h1v1h-1zM25 10h1v1h-1zM29 10h1v1h-1zM30 10h1v1h-1zM32 10h1v1h-1zM35 10h1v1h-1zM36 10h1v1h-1zM6 11h1v1h-1zM7 11h1v1h-1zM9 11h1v1h-1zM10 11h1v1h-1zM12 11h1v1h-1zM13 11h1v1h-1zM14 11h1v1h-1zM15 11h1v1h-1zM21 11h1v1h-1zM22 11h1v1h-1zM27 11h1v1h-1zM28 11h1v1h-1zM30 11h1v1h-1zM31 11h1v1h-1zM32 11h1v1h-1zM35 11h1v1h-1zM36 11h1v1h-1zM37 11h1v1h-1zM2 12h1v1h-1zM5 12h1v1h-1zM6 12h1v1h-1zM8 12h1v1h-1zM11 12h1v1h-1zM17 12h1v1h-1zM22 12h1v1h-1zM23 12h1v1h-1zM24 12h1v1h-1zM28 12h1v1h-1zM29 12h1v1h-1zM31 12h1v1h-1zM33 12h1v1h-1zM37 12h1v1h-1zM1 13h1v1h-1zM5 13h1v1h-1zM7 13h1v1h-1zM9 13h1v1h-1zM10 13h1v1h-1zM14 13h1v1h-1zM18 13h1v1h-1zM21 13h1v1h-1zM23 13h1v1h-1zM24 13h1v1h-1zM25 13h1v1h-1zM26 13h1v1h-1zM29 13h1v1h-1zM30 13h1v1h-1zM31 13h1v1h-1zM33 13h1v1h-1zM34 13h1v1h-1zM35 13h1v1h-1zM36 13h1v1h-1zM37 13h1v1h-1zM2 14h1v1h-1zM3 14h1v1h-1zM6 14h1v1h-1zM9 14h1v1h-1zM10 14h1v1h-1zM12 14h1v1h-1zM17 14h1v1h-1zM18 14h1v1h-1zM20 14h1v1h-1zM21 14h1v1h-1zM22 14h1v1h-1zM24 14h1v1h-1zM26 14h1v1h-1zM32 14h1v1h-1zM4 15h1v1h-1zM7 15h1v1h-1zM8 15h1v1h-1zM10 15h1v1h-1zM13 15h1v1h-1zM14 15h1v1h-1zM15 15h1v1h-1zM16 15h1v1h-1zM17 15h1v1h-1zM18 15h1v1h-1zM21 15h1v1h-1zM23 15h1v1h-1zM28 15h1v1h-1zM32 15h1v1h-1zM33 15h1v1h-1zM34 15h1v1h-1zM37 15h1v1h-1zM1 16h1v1h-1zM3 16h1v1h-1zM4 16h1v1h-1zM8 16h1v1h-1zM9 16h1v1h-1zM11 16h1v1h-1zM12 16h1v1h-1zM14 16h1v1h-1zM15 16h1v1h-1zM17 16h1v1h-1zM19 16h1v1h-1zM22 16h1v1h-1zM27 16h1v1h-1zM28 16h1v1h-1zM30 16h1v1h-1zM31 16h1v1h-1zM32 16h1v1h-1zM33 16h1v1h-1zM36 16h1v1h-1zM2 17h1v1h-1zM4 17h1v1h-1zM5 17h1v1h-1zM6 17h1v1h-1zM7 17h1v1h-1zM14 17h1v1h-1zM15 17h1v1h-1zM17 17h1v1h-1zM18 17h1v1h-1zM20 17h1v1h-1zM23 17h1v1h-1zM25 17h1v1h-1zM26 17h1v1h-1zM27 17h1v1h-1zM30 17h1v1h-1zM31 17h1v1h-1zM32 17h1v1h-1zM33 17h1v1h-1zM35 17h1v1h-1zM36 17h1v1h-1zM1 18h1v1h-1zM8 18h1v1h-1zM9 18h1v1h-1zM11 18h1v1h-1zM14 18h1v1h-1zM15 18h1v1h-1zM16 18h1v1h-1zM20 18h1v1h-1zM21 18h1v1h-1zM24 18h1v1h-1zM26 18h1v1h-1zM29 18h1v1h-1zM32 18h1v1h-1zM36 18h1v1h-1zM3 19h1v1h-1zM6 19h1v1h-1zM7 19h1v1h-1zM8 19h1v1h-1zM9 19h1v1h-1zM10 19h1v1h-1zM12 19h1v1h-1zM16 19h1v1h-1zM17 19h1v1h-1zM19 19h1v1h-1zM23 19h1v1h-1zM26 19h1v1h-1zM27 19h1v1h-1zM28 19h1v1h-1zM29 19h1v1h-1zM31 19h1v1h-1zM32 19h1v1h-1zM34 19h1v1h-1zM36 19h1v1h-1zM37 19h1v1h-1zM1 20h1v1h-1zM3 20h1v1h-1zM4 20h1v1h-1zM6 20h1v1h-1zM9 20h1v1h-1zM11 20h1v1h-1zM12 20h1v1h-1zM13 20h1v1h-1zM14 20h1v1h-1zM15 20h1v1h-1zM16 20h1v1h-1zM19 20h1v1h-1zM22 20h1v1h-1zM23 20h1v1h-1zM30 20h1v1h-1zM31 20h1v1h-1zM37 20h1v1h-1zM1 21h1v1h-1zM2 21h1v1h-1zM5 21h1v1h-1zM6 21h1v1h-1zM7 21h1v1h-1zM8 21h1v1h-1zM10 21h1v1h-1zM13 21h1v1h-1zM15 21h1v1h-1zM16 21h1v1h-1zM18 21h1v1h-1zM24 21h1v1h-1zM26 21h1v1h-1zM27 21h1v1h-1zM28 21h1v1h-1zM30 21h1v1h-1zM31 21h1v1h-1zM33 21h1v1h-1zM35 21h1v1h-1zM1 22h1v1h-1zM3 22h1v1h-1zM5 22h1v1h-1zM6 22h1v1h-1zM11 22h1v1h-1zM12 22h1v1h-1zM13 22h1v1h-1zM14 22h1v1h-1zM15 22h1v1h-1zM17 22h1v1h-1zM19 22h1v1h-1zM20 22h1v1h-1zM21 22h1v1h-1zM24 22h1v1h-1zM29 22h1v1h-1zM34 22h1v1h-1zM4 23h1v1h-1zM5 23h1v1h-1zM7 23h1v1h-1zM9 23h1v1h-1zM10 23h1v1h-1zM13 23h1v1h-1zM14 23h1v1h-1zM16 23h1v1h-1zM22 23h1v1h-1zM25 23h1v1h-1zM26 23h1v1h-1zM28 23h1v1h-1zM29 23h1v1h-1zM31 23h1v1h-1zM32 23h1v1h-1zM33 23h1v1h-1zM34 23h1v1h-1zM36 23h1v1h-1zM37 23h1v1h-1zM1 24h1v1h-1zM5 24h1v1h-1zM6 24h1v1h-1zM15 24h1v1h-1zM17 24h1v1h-1zM19 24h1v1h-1zM20 24h1v1h-1zM21 24h1v1h-1zM22 24h1v1h-1zM23 24h1v1h-1zM25 24h1v1h-1zM27 24h1v1h-1zM30 24h1v1h-1zM31 24h1v1h-1zM32 24h1v1h-1zM33 24h1v1h-1zM36 24h1v1h-1zM37 24h1v1h-1zM5 25h1v1h-1zM6 25h1v1h-1zM7 25h1v1h-1zM10 25h1v1h-1zM12 25h1v1h-1zM13 25h1v1h-1zM14 25h1v1h-1zM16 25h1v1h-1zM19 25h1v1h-1zM20 25h1v1h-1zM21 25h1v1h-1zM23 25h1v1h-1zM24 25h1v1h-1zM25 25h1v1h-1zM26 25h1v1h-1zM28 25h1v1h-1zM30 25h1v1h-1zM31 25h1v1h-1zM33 25h1v1h-1zM35 25h1v1h-1zM1 26h1v1h-1zM2 26h1v1h-1zM3 26h1v1h-1zM5 26h1v1h-1zM6 26h1v1h-1zM8 26h1v1h-1zM9 26h1v1h-1zM11 26h1v1h-1zM13 26h1v1h-1zM16 26h1v1h-1zM17 26h1v1h-1zM18 26h1v1h-1zM19 26h1v1h-1zM20 26h1v1h-1zM21 26h1v1h-1zM24 26h1v1h-1zM29 26h1v1h-1zM32 26h1v1h-1zM34 26h1v1h-1zM1 27h1v1h-1zM3 27h1v1h-1zM5 27h1v1h-1zM6 27h1v1h-1zM7 27h1v1h-1zM8 27h1v1h-1zM10 27h1v1h-1zM12 27h1v1h-1zM18 27h1v1h-1zM21 27h1v1h-1zM23 27h1v1h-1zM26 27h1v1h-1zM27 27h1v1h-1zM28 27h1v1h-1zM29 27h1v1h-1zM30 27h1v1h-1zM34 27h1v1h-1zM35 27h1v1h-1zM36 27h1v1h-1zM37 27h1v1h-1zM1 28h1v1h-1zM3 28h1v1h-1zM5 28h1v1h-1zM9 28h1v1h-1zM11 28h1v1h-1zM14 28h1v1h-1zM17 28h1v1h-1zM21 28h1v1h-1zM22 28h1v1h-1zM23 28h1v1h-1zM27 28h1v1h-1zM28 28h1v1h-1zM29 28h1v1h-1zM32 28h1v1h-1zM34 28h1v1h-1zM36 28h1v1h-1zM1 29h1v1h-1zM3 29h1v1h-1zM4 29h1v1h-1zM5 29h1v1h-1zM6 29h1v1h-1zM7 29h1v1h-1zM8 29h1v1h-1zM10 29h1v1h-1zM11 29h1v1h-1zM12 29h1v1h-1zM15 29h1v1h-1zM18 29h1v1h-1zM20 29h1v1h-1zM23 29h1v1h-1zM25 29h1v1h-1zM26 29h1v1h-1zM27 29h1v1h-1zM29 29h1v1h-1zM30 29h1v1h-1zM31 29h1v1h-1zM32 29h1v1h-1zM33 29h1v1h-1zM34 29h1v1h-1zM35 29h1v1h-1zM36 29h1v1h-1zM9 30h1v1h-1zM10 30h1v1h-1zM11 30h1v1h-1zM12 30h1v1h-1zM13 30h1v1h-1zM14 30h1v1h-1zM17 30h1v1h-1zM18 30h1v1h-1zM20 30h1v1h-1zM21 30h1v1h-1zM22 30h1v1h-1zM24 30h1v1h-1zM26 30h1v1h-1zM29 30h1v1h-1zM33 30h1v1h-1zM34 30h1v1h-1zM1 31h1v1h-1zM2 31h1v1h-1zM3 31h1v1h-1zM4 31h1v1h-1zM5 31h1v1h-1zM6 31h1v1h-1zM7 31h1v1h-1zM13 31h1v1h-1zM14 31h1v1h-1zM15 31h1v1h-1zM16 31h1v1h-1zM18 31h1v1h-1zM21 31h1v1h-1zM22 31h1v1h-1zM23 31h1v1h-1zM25 31h1v1h-1zM27 31h1v1h-1zM29 31h1v1h-1zM31 31h1v1h-1zM33 31h1v1h-1zM35 31h1v1h-1zM36 31h1v1h-1zM37 31h1v1h-1zM1 32h1v1h-1zM7 32h1v1h-1zM9 32h1v1h-1zM12 32h1v1h-1zM14 32h1v1h-1zM15 32h1v1h-1zM16 32h1v1h-1zM17 32h1v1h-1zM18 32h1v1h-1zM19 32h1v1h-1zM22 32h1v1h-1zM23 32h1v1h-1zM27 32h1v1h-1zM29 32h1v1h-1zM33 32h1v1h-1zM34 32h1v1h-1zM37 32h1v1h-1zM1 33h1v1h-1zM3 33h1v1h-1zM4 33h1v1h-1zM5 33h1v1h-1zM7 33h1v1h-1zM9 33h1v1h-1zM11 33h1v1h-1zM13 33h1v1h-1zM15 33h1v1h-1zM16 33h1v1h-1zM17 33h1v1h-1zM21 33h1v1h-1zM23 33h1v1h-1zM25 33h1v1h-1zM26 33h1v1h-1zM27 33h1v1h-1zM28 33h1v1h-1zM29 33h1v1h-1zM30 33h1v1h-1zM31 33h1v1h-1zM32 33h1v1h-1zM33 33h1v1h-1zM35 33h1v1h-1zM36 33h1v1h-1zM1 34h1v1h-1zM3 34h1v1h-1zM4 34h1v1h-1zM5 34h1v1h-1zM7 34h1v1h-1zM9 34h1v1h-1zM10 34h1v1h-1zM11 34h1v1h-1zM12 34h1v1h-1zM14 34h1v1h-1zM15 34h1v1h-1zM16 34h1v1h-1zM19 34h1v1h-1zM20 34h1v1h-1zM22 34h1v1h-1zM23 34h1v1h-1zM24 34h1v1h-1zM26 34h1v1h-1zM30 34h1v1h-1zM31 34h1v1h-1zM33 34h1v1h-1zM35 34h1v1h-1zM37 34h1v1h-1zM1 35h1v1h-1zM3 35h1v1h-1zM4 35h1v1h-1zM5 35h1v1h-1zM7 35h1v1h-1zM9 35h1v1h-1zM10 35h1v1h-1zM12 35h1v1h-1zM14 35h1v1h-1zM15 35h1v1h-1zM16 35h1v1h-1zM17 35h1v1h-1zM18 35h1v1h-1zM19 35h1v1h-1zM21 35h1v1h-1zM22 35h1v1h-1zM23 35h1v1h-1zM25 35h1v1h-1zM28 35h1v1h-1zM29 35h1v1h-1zM36 35h1v1h-1zM37 35h1v1h-1zM1 36h1v1h-1zM7 36h1v1h-1zM12 36h1v1h-1zM14 36h1v1h-1zM16 36h1v1h-1zM19 36h1v1h-1zM20 36h1v1h-1zM21 36h1v1h-1zM22 36h1v1h-1zM27 36h1v1h-1zM28 36h1v1h-1zM29 36h1v1h-1zM31 36h1v1h-1zM33 36h1v1h-1zM37 36h1v1h-1zM1 37h1v1h-1zM2 37h1v1h-1zM3 37h1v1h-1zM4 37h1v1h-1zM5 37h1v1h-1zM6 37h1v1h-1zM7 37h1v1h-1zM9 37h1v1h-1zM10 37h1v1h-1zM14 37h1v1h-1zM16 37h1v1h-1zM17 37h1v1h-1zM18 37h1v1h-1zM23 37h1v1h-1zM26 37h1v1h-1zM27 37h1v1h-1zM28 37h1v1h-1zM33 37h1v1h-1zM35 37h1v1h-1zM36 37h1v1h-1zM37 37h1v1h-1z" fill="#0b3b36"/></svg><b>SCAN FOR TOKEN</b></div>
+        <div class="steps">
+          <div class="step"><div class="sn">1</div><b>Scan the QR</b><span class="ur">کیو آر اسکین کریں</span></div>
+          <div class="step"><div class="sn">2</div><b>Send child's name</b><span class="ur">بچے کا نام بھیجیں</span></div>
+          <div class="step"><div class="sn">3</div><b>Wait at home or in car</b><span class="ur">باری پر پیغام آئے گا</span></div>
+        </div>
+        <div class="pfoot"><span><b>Timings:</b> 6:00 – 11:30 PM (Sun 6–7 PM)<br>Salamat Hospital, Satellite Town, Gujranwala</span><span style="text-align:right">Powered by<br><b>AutoServe Tech</b></span></div>
+      </div>
+      <div class="side">
+        <h2>One QR at reception. No register, no crowd.</h2>
+        <p>Parents scan the QR, WhatsApp opens, they send the child's name and get a token number instantly. When their turn is near, they get a message, so they can wait at home or in the car instead of a crowded waiting room.</p>
+        <ul class="benefits">
+          <li><div class="ic">👶</div><div><b>Calmer waiting room</b><span>Sick children don't sit for hours next to other sick children.</span></div></li>
+          <li><div class="ic">📋</div><div><b>No manual register</b><span>Every token, name and visit is saved automatically. Search any patient later.</span></div></li>
+          <li><div class="ic">⚖️</div><div><b>Fair queue</b><span>Tokens go strictly in order, so no arguments at the counter.</span></div></li>
+          <li><div class="ic">📞</div><div><b>Fewer phone calls</b><span>"Is the doctor in? What number is going on?" is answered on WhatsApp, automatically.</span></div></li>
+        </ul>
+        <button class="cta" data-go="live">▶ Try it: open the live demo</button>
+        <button class="cta alt" onclick="window.print()">🖨 Print poster</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- LIVE -->
+  <section class="view" id="v-live">
+    <div class="intro">
+      <div>
+        <h2 id="liveTitle">Try it yourself: be the parent</h2>
+        <p id="liveSub">This is what a parent sees after scanning the QR. Send the message, type a child's name, and get a token. Then press <b>Call next</b> on the reception screen and watch the parent's phone.</p>
+      </div>
+      <div class="hint">💡 Press <b>“Call next”</b> 2–3 times on the right. The parent gets “your turn is near” on WhatsApp automatically. Late patient? Press <b>Skip</b>, then <b>Arrived · add back</b>.</div>
+    </div>
+    <div class="live" id="live">
+      <div class="phonecol">
+        <div class="phone">
+          <div class="screen">
+            <div class="status"><span id="clock">8:42</span><span>●●●● 4G ▮</span></div>
+            <div class="wahead">
+              <span style="font-size:20px">‹</span>
+              <div class="av"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="6.2" r="2.6" fill="#0f766e"/><path d="M12 21s-6.5-4-6.5-8.6A3.4 3.4 0 0 1 12 10.5a3.4 3.4 0 0 1 6.5 1.9C18.5 17 12 21 12 21z" fill="#0f766e"/></svg></div>
+              <div><b>Dr. Tayyab Arif Butt <svg width="14" height="14" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#25d366"/><path d="M7 12.5l3 3 7-7" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg></b><small>Business account · Token assistant</small></div>
+            </div>
+            <div class="chat" id="chat"></div>
+            <div class="chips" id="chips"></div>
+            <form class="composer" id="composer" autocomplete="off">
+              <div class="box"><input id="inp" placeholder="Message" aria-label="Message"></div>
+              <button class="send" id="sendBtn" type="submit" aria-label="Send"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 20.5l18-8.5L3 3.5v6.6l12 1.9-12 1.9z" fill="#fff"/></svg></button>
+            </form>
+          </div>
+        </div>
+        <button class="reset" id="reset">↺ Restart demo</button>
+      </div>
+
+      <div class="desk" id="desk">
+        <div class="desk-h">
+          <div><h3>Reception screen</h3><small id="today">Today</small></div>
+          <div class="live-dot"><i></i>Live queue</div>
+        </div>
+        <div class="now">
+          <div><div class="lbl">Now serving</div><div class="num" id="nowNum">#11</div><div class="who" id="nowWho">Hamza · Fever / Flu</div></div>
+          <div class="btns"><button class="bnext" id="next">Call next ▶</button><button class="bghost" id="skip">Skip (not present)</button></div>
+        </div>
+        <div class="stats">
+          <div class="stat"><b id="sTotal">14</b><span>Tokens today</span></div>
+          <div class="stat"><b id="sWait">3</b><span>Waiting</span></div>
+          <div class="stat"><b id="sSeen">9</b><span>Seen</span></div>
+          <div class="stat"><b>~10 min</b><span>Per child</span></div>
+        </div>
+        <div class="qhead"><h4>Queue</h4><button class="walk" id="walkBtn">+ Add token (call / walk-in)</button></div>
+        <form class="walkform" id="walkForm" autocomplete="off">
+          <div class="wtype"><label><input type="radio" name="wt" value="Phone call" checked>📞 Phone call</label><label><input type="radio" name="wt" value="Walk-in">🚶 At reception</label></div>
+          <input type="text" id="walkName" placeholder="Child's name">
+          <input type="tel" id="walkPhone" class="wph" placeholder="Parent's number (03xx…)">
+          <button type="submit">Add token</button>
+        </form>
+        <table><thead><tr><th>Token</th><th>Child</th><th>Visit</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>Demo built by <a href="https://danish614.github.io/danish-portfolio/" target="_blank" rel="noopener">AutoServe Tech</a> · Danish · WhatsApp 0326-7760213</footer>
+
+<div class="toast" id="toast"><div class="wa"><svg width="14" height="14" viewBox="0 0 24 24"><path d="M3 20.5l18-8.5L3 3.5v6.6l12 1.9-12 1.9z" fill="#fff"/></svg></div><span id="toastTxt"></span></div>
+
+<script>
+(function(){
+  var MIN = 10; // minutes per child
+  var seed = [
+    {t:1,n:'Ayaan',a:'1–5 years',r:'Check-up',s:'done',src:'QR'},
+    {t:2,n:'Fatima',a:'Under 1',r:'Vaccination',s:'done',src:'QR'},
+    {t:3,n:'Abdullah',a:'5–12 years',r:'Fever / Flu',s:'done',src:'Walk-in'},
+    {t:4,n:'Zainab',a:'1–5 years',r:'Cough / Chest',s:'done',src:'QR'},
+    {t:5,n:'Muhammad Ali',a:'Under 1',r:'Vaccination',s:'done',src:'QR'},
+    {t:6,n:'Hoorain',a:'5–12 years',r:'Stomach',s:'done',src:'QR'},
+    {t:7,n:'Usman',a:'1–5 years',r:'Fever / Flu',s:'done',src:'Walk-in'},
+    {t:8,n:'Ibrahim',a:'12+ years',r:'Check-up',s:'skip',src:'QR'},
+    {t:9,n:'Eman',a:'1–5 years',r:'Cough / Chest',s:'done',src:'QR'},
+    {t:10,n:'Ayesha',a:'Under 1',r:'Fever / Flu',s:'done',src:'QR'},
+    {t:11,n:'Hamza',a:'5–12 years',r:'Fever / Flu',s:'now',src:'QR'},
+    {t:12,n:'Hania',a:'1–5 years',r:'Vaccination',s:'wait',src:'QR'},
+    {t:13,n:'Rayyan',a:'5–12 years',r:'Stomach',s:'wait',src:'Walk-in'},
+    {t:14,n:'Maryam',a:'Under 1',r:'Check-up',s:'wait',src:'QR'}
+  ];
+  var S, mine, step, draft;
+  function fresh(){ S = JSON.parse(JSON.stringify(seed)); mine = null; step = 0; draft = {}; }
+  fresh();
+
+  var $ = function(id){return document.getElementById(id)};
+  var chat=$('chat'), chips=$('chips'), inp=$('inp');
+
+  function wa(p){ return p.src==='QR' || !!p.ph }
+  function pad(n){return '#'+(n<10?'0':'')+n}
+  function nowTok(){ for(var i=0;i<S.length;i++) if(S[i].s==='now') return S[i]; return null }
+  function ahead(t){ var c=0; for(var i=0;i<S.length;i++){ if(S[i].t===t) break; if(S[i].s==='wait'||S[i].s==='near'||S[i].s==='now') c++; } return c }
+  function time(){ var d=new Date(); var h=d.getHours(), m=d.getMinutes(); var ap=h>=12?'PM':'AM'; h=h%12||12; return h+':'+(m<10?'0':'')+m+' '+ap }
+  function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}) }
+
+  function bubble(html, side){
+    var d=document.createElement('div'); d.className='msg '+side; d.innerHTML=html+'<span class="tm">'+time()+'</span>';
+    chat.appendChild(d); chat.scrollTop=chat.scrollHeight; return d;
+  }
+  function sys(text){ var d=document.createElement('div'); d.className='sys'; d.textContent=text; chat.appendChild(d); chat.scrollTop=chat.scrollHeight; }
+  function bot(html, delay, after){
+    var t=document.createElement('div'); t.className='typing'; t.innerHTML='<i></i><i></i><i></i>';
+    chat.appendChild(t); chat.scrollTop=chat.scrollHeight;
+    setTimeout(function(){ t.remove(); bubble(html,'in'); if(after) after(); }, delay||700);
+  }
+  function setChips(list){
+    chips.innerHTML='';
+    list.forEach(function(c){ var b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent=c; b.onclick=function(){ handle(c) }; chips.appendChild(b); });
+  }
+
+  function start(){
+    chat.innerHTML=''; chips.innerHTML='';
+    sys('You scanned the QR code at the clinic. WhatsApp opened with this message ready:');
+    inp.value='TOKEN'; inp.focus({preventScroll:true});
+    step=0;
+  }
+
+  function ticketHTML(p){
+    var a=ahead(p.t), n=nowTok();
+    return '<div class="ticket"><div class="tk"><span style="font-size:12px;color:#46625e;font-weight:700">YOUR TOKEN</span><b>'+pad(p.t)+'</b></div>'+
+      '<div class="row"><span>Child</span><span>'+esc(p.n)+'</span></div>'+
+      '<div class="row"><span>Now serving</span><span>'+(n?pad(n.t):'—')+'</span></div>'+
+      '<div class="row"><span>Children before you</span><span>'+a+'</span></div>'+
+      '<div class="row"><span>Estimated wait</span><span>~'+(a*MIN)+' min</span></div></div>'+
+      'You can wait at home or in your car. We will message you when <b>2 children</b> are left. ✅'+
+      '<span class="ur">آپ گھر یا گاڑی میں انتظار کر سکتے ہیں، باری قریب آنے پر پیغام آئے گا۔</span>';
+  }
+
+  function handle(text){
+    text=String(text).trim(); if(!text) return;
+    bubble(esc(text),'out'); inp.value=''; chips.innerHTML='';
+    var low=text.toLowerCase();
+    if(step===0){
+      if(low.indexOf('token')<0){ bot('Please send <b>TOKEN</b> to get your token number.'); return; }
+      step=1;
+      bot('Assalam o Alaikum! 👋 Welcome to <b>Dr. Tayyab Arif Butt\'s clinic</b>, Salamat Hospital.<br>Please type your <b>child\'s name</b>.<span class="ur">بچے کا نام لکھیں</span>',800);
+      return;
+    }
+    if(step===1){
+      draft.n=text.replace(/^\w/,function(c){return c.toUpperCase()}).slice(0,24); step=2;
+      bot('Thank you. What is <b>'+esc(draft.n)+'\'s</b> age?',700,function(){ setChips(['Under 1','1–5 years','5–12 years','12+ years']) });
+      return;
+    }
+    if(step===2){
+      draft.a=text; step=3;
+      bot('Reason for visit?',650,function(){ setChips(['Fever / Flu','Vaccination','Check-up','Other']) });
+      return;
+    }
+    if(step===3){
+      draft.r=text; step=4;
+      var t=S.length? S[S.length-1].t+1 : 1;
+      mine={t:t,n:draft.n,a:draft.a,r:draft.r,s:'wait',src:'QR',fresh:true};
+      S.push(mine); render();
+      toast('New token '+pad(t)+' from QR · '+draft.n);
+      bot(ticketHTML(mine),900,function(){ checkMine(); setChips(['📍 Location','🕕 Timings','Cancel token']) });
+      return;
+    }
+    // after token
+    if(low.indexOf('location')>=0){ bot('📍 Salamat Hospital &amp; Healthcare Centre, 126 Ghulam Dastagir Khan Road, Block-D Satellite Town, Gujranwala.<br><u>Open in Google Maps</u>'); }
+    else if(low.indexOf('timing')>=0){ bot('🕕 Clinic timings: <b>6:00 PM – 11:30 PM</b>, Monday to Saturday. Sunday: 6:00 – 7:00 PM.'); }
+    else if(low.indexOf('cancel')>=0){
+      if(mine && mine.s!=='done'){ mine.s='cancel'; render(); bot('Your token '+pad(mine.t)+' has been cancelled. Send <b>TOKEN</b> anytime for a new one.'); step=0; mine=null; }
+    }
+    else if(low.indexOf('status')>=0 || low.indexOf('token')>=0){ if(mine) bot(ticketHTML(mine)); }
+    else { bot('Send <b>STATUS</b> to check your turn, or choose an option below.'); }
+    setTimeout(function(){ if(mine) setChips(['STATUS','📍 Location','🕕 Timings']) },900);
+  }
+
+  function checkMine(){
+    if(!mine) return;
+    var a=ahead(mine.t);
+    if(mine.s==='now' && !mine.toldNow){
+      mine.toldNow=true;
+      bot('<div class="ticket alert go"><b style="font-size:15px">🔔 It\'s your turn now!</b><br>Token <b>'+pad(mine.t)+'</b> · '+esc(mine.n)+'<br>Please go to Dr. Tayyab\'s room.</div><span class="ur">آپ کی باری آ گئی ہے، ڈاکٹر صاحب کے کمرے میں تشریف لائیں۔</span>',600);
+      toast('WhatsApp sent to '+mine.n+'\'s parent: “It\'s your turn now”');
+    } else if(a<=2 && a>0 && !mine.toldNear && mine.s==='wait'){
+      mine.toldNear=true; mine.s='near'; render();
+      bot('<div class="ticket alert"><b style="font-size:15px">⏰ Your turn is near!</b><br>Only <b>'+a+'</b> '+(a===1?'child':'children')+' before '+esc(mine.n)+'. Please come to the clinic now.</div><span class="ur">آپ کی باری قریب ہے، کلینک تشریف لے آئیں۔</span>',600);
+      toast('WhatsApp sent to '+mine.n+'\'s parent: “Your turn is near”');
+    } else if(mine.s==='skip' && !mine.toldSkip){
+      mine.toldSkip=true;
+      bot('<div class="ticket alert miss"><b style="font-size:15px">⚠️ Your turn has passed</b><br>Token <b>'+pad(mine.t)+'</b> · '+esc(mine.n)+' was called but you were not at the clinic.<br>Don\'t worry, your token is <b>not cancelled</b>. When you reach the clinic, tell the reception and you will be sent in shortly.</div><span class="ur">آپ کی باری گزر گئی۔ ٹوکن منسوخ نہیں ہوا، کلینک پہنچ کر ریسپشن کو بتائیں۔</span>',600);
+      toast('WhatsApp sent to '+mine.n+'\'s parent: “Your turn has passed”');
+    } else if(mine.s==='done' && !mine.toldDone){
+      mine.toldDone=true;
+      bot('Thank you for visiting! 🌸 Get well soon, '+esc(mine.n)+'.<br>Your visit is saved. Send <b>TOKEN</b> next time you come.',700);
+    }
+  }
+
+  // late patient arrives: put back after the next 2 waiting children
+  var GAP = 2;
+  function bringBack(t){
+    var i, p=null; for(i=0;i<S.length;i++) if(S[i].t===t){ p=S[i]; S.splice(i,1); break; }
+    if(!p) return;
+    var start=S.length; for(i=0;i<S.length;i++) if(S[i].s==='now'){ start=i+1; break; }
+    if(start===S.length && !nowTok()){ for(i=0;i<S.length;i++) if(S[i].s==='wait'||S[i].s==='near'){ start=i; break; } }
+    var pos=-1, seen=0;
+    for(i=start;i<S.length;i++){ if(S[i].s==='wait'||S[i].s==='near'){ seen++; pos=i+1; if(seen>=GAP) break; } }
+    if(pos<0) pos=start;
+    p.s='wait'; p.late=true; p.toldNear=true; p.toldNow=false; p.toldSkip=false; p.fresh=true;
+    S.splice(pos,0,p);
+    if(!nowTok()){ render(); advance(false); return; }
+    var a=ahead(p.t);
+    render();
+    toast('Token '+pad(p.t)+' back in queue · '+a+' before '+p.n+(wa(p)?' (WhatsApp sent)':''));
+    if(p===mine){
+      bot('<div class="ticket"><div class="tk"><span style="font-size:12px;color:#46625e;font-weight:700">WELCOME BACK</span><b>'+pad(p.t)+'</b></div>'+
+        '<div class="row"><span>Child</span><span>'+esc(p.n)+'</span></div>'+
+        '<div class="row"><span>Children before you</span><span>'+a+'</span></div>'+
+        '<div class="row"><span>Estimated wait</span><span>~'+(a*MIN)+' min</span></div></div>'+
+        'You are back in the queue. Please stay at the clinic. ✅<span class="ur">آپ دوبارہ لائن میں ہیں، براہ کرم کلینک میں ہی رہیں۔</span>',700,function(){ checkMine() });
+    }
+  }
+
+  function advance(skip){
+    var cur=nowTok();
+    if(cur){ cur.s = skip ? 'skip' : 'done'; if(skip && cur!==mine) setTimeout(function(){ toast('Token '+pad(cur.t)+' skipped'+(wa(cur)?' · WhatsApp sent: “Your turn has passed”':'')) },2700); }
+    var nx=null; for(var i=0;i<S.length;i++){ if(S[i].s==='wait'||S[i].s==='near'){ nx=S[i]; break; } }
+    if(nx){ nx.s='now'; if(nx!==mine) toast('Token '+pad(nx.t)+' called · '+nx.n+(wa(nx)?' (WhatsApp sent)':'')); }
+    else toast('Queue is empty');
+    var later=[];
+    S.forEach(function(p){ if(p!==mine && p.s==='wait' && !p.toldNear && ahead(p.t)<=2 && ahead(p.t)>0){ p.toldNear=true; if(wa(p)){ p.s='near'; later.push(p); } } });
+    render(); checkMine();
+    later.forEach(function(p,k){ setTimeout(function(){ toast('WhatsApp reminder to '+(p.ph||p.n+'\'s parent')+': “Your turn is near” ('+pad(p.t)+')') },2700+k*2700) });
+  }
+
+  function render(){
+    var rows=$('rows'); rows.innerHTML='';
+    var waitN=0, seenN=0, tot=0;
+    var rank={now:0,near:1,wait:1,skip:2,done:3};
+    var view=S.filter(function(p){return p.s!=='cancel'}).map(function(p,i){return {p:p,i:i}});
+    view.sort(function(x,y){ return (rank[x.p.s]-rank[y.p.s]) || (x.p.s==='done'? y.p.t-x.p.t : x.i-y.i) });
+    view.map(function(v){return v.p}).forEach(function(p){
+      tot++;
+      if(p.s==='wait'||p.s==='near') waitN++;
+      if(p.s==='done') seenN++;
+      var lab={wait:['Waiting','p-wait'],near:['Near · msg sent','p-near'],now:['With doctor','p-now'],done:['Seen','p-done'],skip:['Missed turn','p-skip']}[p.s];
+      if(p.late && p.s==='wait') lab=['Back · late','p-late'];
+      var tr=document.createElement('tr');
+      if(p.fresh) tr.className='newrow';
+      if(p===mine) tr.className+=' mine';
+      if(p.s==='done') tr.className+=' seen';
+      tr.innerHTML='<td class="tok">'+pad(p.t)+'</td><td>'+esc(p.n)+'<small>'+esc(p.a)+'</small></td><td>'+esc(p.r)+'<small class="src">'+(p.src==='Phone call'?'📞 ':'')+p.src+'</small></td><td><span class="pill '+lab[1]+'">'+lab[0]+'</span>'+(p.s==='skip'?'<button class="bback" data-back="'+p.t+'">↩ Arrived · add back</button>':'')+'</td>';
+      rows.appendChild(tr);
+    });
+    var n=nowTok();
+    $('nowNum').textContent = n? pad(n.t) : '—';
+    $('nowWho').textContent = n? (n.n+' · '+n.r) : 'No one with the doctor';
+    $('sTotal').textContent=tot; $('sWait').textContent=waitN; $('sSeen').textContent=seenN;
+  }
+
+  $('rows').addEventListener('click',function(e){ var b=e.target.closest('[data-back]'); if(b) bringBack(+b.dataset.back) });
+  var tt;
+  function toast(t){ $('toastTxt').textContent=t; var el=$('toast'); el.classList.add('on'); clearTimeout(tt); tt=setTimeout(function(){el.classList.remove('on')},2600); }
+
+  $('composer').addEventListener('submit',function(e){ e.preventDefault(); handle(inp.value) });
+  $('next').onclick=function(){ advance(false) };
+  $('skip').onclick=function(){ advance(true) };
+  $('walkBtn').onclick=function(){ $('walkForm').classList.toggle('on'); $('walkName').focus() };
+  $('walkForm').addEventListener('submit',function(e){
+    e.preventDefault(); var v=$('walkName').value.trim(); if(!v){ $('walkName').focus(); return; }
+    var ph=$('walkPhone').value.trim().replace(/[^\d+\- ]/g,'').slice(0,15);
+    var ty=(document.querySelector('input[name=wt]:checked')||{}).value||'Walk-in';
+    var t=S[S.length-1].t+1;
+    var p={t:t,n:v.slice(0,24),a:ph?'📞 '+ph:'—',r:ty==='Phone call'?'Booked by call':'Walk-in',s:'wait',src:ty,ph:ph,fresh:true};
+    S.push(p);
+    $('walkName').value=''; $('walkPhone').value=''; $('walkForm').classList.remove('on'); render();
+    var a=ahead(t);
+    if(ph) toast('WhatsApp sent to '+ph+': “Your token is '+pad(t)+' · '+a+' before you · ~'+(a*MIN)+' min”');
+    else toast('Token '+pad(t)+' added · '+(ty==='Phone call'?'tell the caller the number':'print slip'));
+  });
+
+  $('reset').onclick=function(){ fresh(); render(); start(); };
+
+  // date + clock
+  try{ $('today').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}) }catch(e){}
+  $('clock').textContent=time().replace(/ (AM|PM)/,'');
+
+  // views
+  var live=$('live');
+  function show(v){
+    var mob = window.matchMedia('(max-width:720px)').matches;
+    var target = (v==='desk' && !mob) ? 'live' : v;
+    document.querySelectorAll('.view').forEach(function(s){ s.classList.toggle('on', s.id==='v-'+(target==='desk'?'live':target)) });
+    document.querySelectorAll('.tab').forEach(function(b){ b.classList.toggle('on', b.dataset.v===v || (!mob && v==='live' && b.dataset.v==='desk' && false)) });
+    live.classList.toggle('show-desk', v==='desk');
+    if(v==='desk' && !mob){ document.querySelectorAll('.tab').forEach(function(b){ b.classList.toggle('on', b.dataset.v==='live') }); $('desk').scrollIntoView({behavior:'smooth',block:'start'}); }
+    $('liveTitle').textContent = (v==='desk'&&mob) ? 'Reception screen' : 'Try it yourself: be the parent';
+    $('liveSub').innerHTML = (v==='desk'&&mob) ? 'Press <b>Call next</b>, then switch to the <b>Parent</b> tab to see the WhatsApp message.' : 'This is what a parent sees after scanning the QR. Send the message, type a child\'s name and get a token. Then press <b>Call next</b> on the reception screen and watch the parent\'s phone.';
+    if(v==='live'){ setTimeout(function(){ chat.scrollTop=chat.scrollHeight },30) }
+    if(mob) window.scrollTo(0,0);
+    try{ history.replaceState(null,'','?view='+v) }catch(e){}
+  }
+  document.querySelectorAll('.tab').forEach(function(b){ b.onclick=function(){ show(b.dataset.v) } });
+  document.querySelectorAll('[data-go]').forEach(function(b){ b.onclick=function(){ show(b.dataset.go) } });
+
+  var q=''; try{ q=new URLSearchParams(location.search).get('view')||'' }catch(e){}
+  if(q==='parent') q='live';
+  if(['poster','live','desk'].indexOf(q)<0) q = window.matchMedia('(max-width:720px)').matches ? 'live' : 'poster';
+  render(); start(); show(q);
+})();
+</script>
+</body>
+</html>
