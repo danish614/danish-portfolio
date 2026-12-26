@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Online Order Page · Gul Khan Restaurant (Demo)</title>
+<meta name="description" content="Demo of an online order page for Gul Khan Restaurant, Oud Metha, Dubai. Customers browse the menu and the order arrives on WhatsApp. Built by AutoServe Tech.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#2a1410;--ink2:#6b4d45;--mute:#a08a83;--line:#eee2d8;--bg:#f7efe6;
+  --red:#a3201c;--red2:#c8341f;--saf:#f2a516;--saf2:#fff1d2;--cream:#fffaf3;--green:#178a4c;--green2:#e3f5ea;
+  --wa:#075e54;--wa2:#25d366;--chat:#efe7dd;--me:#d9fdd3;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{overflow-x:hidden;background:var(--bg);color:var(--ink);font-family:'Plus Jakarta Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;border:0;cursor:pointer;background:none;color:inherit}
+input,select,textarea{font:inherit}
+.demo{background:var(--ink);color:#e9d9cf;font-size:12.5px;text-align:center;padding:8px 12px}
+.demo b{color:var(--saf)}
+.top{display:flex;align-items:center;gap:14px;padding:14px 28px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30}
+.badge{width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 30% 30%,var(--saf),#e07b10);display:grid;place-items:center;color:var(--red);font-weight:800;font-size:12px;line-height:1;text-align:center;border:3px solid var(--red);flex:none}
+.top h1{font-size:17px;font-weight:800;letter-spacing:-.02em}
+.top p{font-size:12px;color:var(--mute);font-weight:600}
+.tabs{margin-left:auto;display:none;gap:6px;background:var(--bg);padding:4px;border-radius:12px}
+.tab{padding:8px 12px;border-radius:9px;font-size:12.5px;font-weight:700;color:var(--ink2)}
+.tab.on{background:#fff;color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.restart{margin-left:auto;font-size:12px;font-weight:700;color:var(--ink2);border:1px solid var(--line);padding:8px 12px;border-radius:10px;background:#fff}
+.intro{max-width:1160px;margin:22px auto 0;padding:0 28px;display:flex;gap:16px;align-items:center}
+.intro h2{font-size:22px;font-weight:800;letter-spacing:-.02em}
+.intro p{font-size:14px;color:var(--ink2);margin-top:4px}
+.stage{max-width:1160px;margin:0 auto;padding:18px 28px 40px;display:grid;grid-template-columns:400px 400px;justify-content:center;gap:60px;align-items:start}
+.col{min-width:0}
+.cap{font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--mute);text-transform:uppercase;margin:0 0 10px 6px}
+.phone{background:#0b0b0d;border-radius:46px;padding:12px;box-shadow:0 30px 60px -25px rgba(42,20,16,.55)}
+.screen{border-radius:36px;overflow:hidden;height:760px;display:flex;flex-direction:column;position:relative;background:var(--cream)}
+.sbar{display:flex;justify-content:space-between;padding:10px 22px 6px;font-size:13px;font-weight:700;background:var(--red);color:#fff}
+/* customer order page */
+.hero{background:linear-gradient(160deg,var(--red),#7c1512);color:#fff;padding:14px 18px 16px;position:relative}
+.hero .row{display:flex;align-items:center;gap:12px}
+.hero .badge{width:52px;height:52px;font-size:13px;border-color:#fff}
+.hero h3{font-size:19px;font-weight:800}
+.hero small{font-size:12px;opacity:.85;display:block}
+.meta{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.meta span{background:rgba(255,255,255,.15);border-radius:20px;padding:5px 10px;font-size:11.5px;font-weight:700}
+.cats{display:flex;gap:6px;overflow-x:auto;padding:10px 12px;background:#fff;border-bottom:1px solid var(--line);flex:none}
+.cats button{white-space:nowrap;font-size:12.5px;font-weight:800;padding:7px 12px;border-radius:20px;color:var(--ink2);background:var(--bg)}
+.cats button.on{background:var(--ink);color:#fff}
+.menu{flex:1;overflow-y:auto;padding:10px 12px 90px;scroll-behavior:smooth}
+.menu h4{font-size:13px;font-weight:800;color:var(--red);text-transform:uppercase;letter-spacing:.08em;margin:10px 4px 8px}
+.item{display:flex;gap:12px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px;margin-bottom:8px;align-items:center}
+.pic{width:62px;height:62px;border-radius:12px;flex:none;display:grid;place-items:center;font-size:30px;background:var(--saf2)}
+.item .info{flex:1;min-width:0}
+.item b{font-size:14px;display:block}
+.item p{font-size:11.5px;color:var(--mute);line-height:1.35;margin:2px 0 4px}
+.item .pr{font-size:13.5px;font-weight:800;color:var(--ink)}
+.tag{display:inline-block;font-size:10px;font-weight:800;color:var(--red);background:#fde9e4;border-radius:6px;padding:2px 6px;margin-left:4px;vertical-align:middle}
+.add{background:var(--red);color:#fff;font-weight:800;border-radius:10px;padding:8px 12px;font-size:13px}
+.qty{display:flex;align-items:center;gap:8px;background:var(--saf2);border-radius:10px;padding:4px}
+.qty button{width:26px;height:26px;border-radius:8px;background:#fff;font-weight:800;color:var(--red)}
+.qty span{font-weight:800;min-width:14px;text-align:center;font-size:13px}
+.cartbar{position:absolute;left:12px;right:12px;bottom:12px;background:var(--ink);color:#fff;border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:10px;transform:translateY(130%);transition:.3s;box-shadow:0 14px 30px -12px rgba(0,0,0,.5)}
+.cartbar.on{transform:none}
+.cartbar .n{background:var(--saf);color:var(--ink);font-weight:800;border-radius:8px;padding:3px 8px;font-size:12px}
+.cartbar b{margin-left:auto;font-size:15px}
+.sheet{position:absolute;inset:0;background:rgba(20,8,6,.45);display:flex;align-items:flex-end;opacity:0;pointer-events:none;transition:.25s}
+.sheet.on{opacity:1;pointer-events:auto}
+.panel{background:#fff;width:100%;border-radius:24px 24px 0 0;max-height:90%;overflow-y:auto;padding:16px 16px 18px;transform:translateY(40px);transition:.25s}
+.sheet.on .panel{transform:none}
+.panel h5{font-size:17px;font-weight:800;display:flex;align-items:center}
+.panel h5 button{margin-left:auto;font-size:22px;color:var(--mute)}
+.line{display:flex;justify-content:space-between;font-size:13.5px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.line span:first-child{color:var(--ink2)}
+.tot{display:flex;justify-content:space-between;font-weight:800;font-size:16px;padding:10px 0 4px}
+.seg{display:flex;background:var(--bg);border-radius:12px;padding:4px;margin:10px 0}
+.seg button{flex:1;padding:8px;border-radius:9px;font-size:13px;font-weight:800;color:var(--ink2)}
+.seg button.on{background:#fff;color:var(--red);box-shadow:0 2px 6px rgba(0,0,0,.06)}
+.f{display:block;font-size:11.5px;font-weight:800;color:var(--ink2);margin:8px 0 4px}
+.panel input,.panel select,.panel textarea{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;font-size:13.5px;outline:none;background:#fff;color:var(--ink)}
+.panel input:focus,.panel select:focus,.panel textarea:focus{border-color:var(--red)}
+.send{width:100%;margin-top:14px;background:var(--wa2);color:#fff;font-weight:800;font-size:15px;padding:14px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:8px}
+.note{font-size:11px;color:var(--mute);text-align:center;margin-top:8px}
+.done{position:absolute;inset:31px 0 0 0;background:var(--cream);display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px}
+.done.on{display:flex}
+.done .ok{width:72px;height:72px;border-radius:50%;background:var(--green2);display:grid;place-items:center;font-size:36px;margin-bottom:14px}
+.done h5{font-size:20px;font-weight:800}
+.done p{font-size:13.5px;color:var(--ink2);margin:8px 0 16px;line-height:1.5}
+.done .st{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;width:100%;text-align:left;font-size:13px}
+.done .st div{display:flex;justify-content:space-between;padding:3px 0}
+.again{margin-top:14px;font-weight:800;color:var(--red);font-size:13.5px}
+/* restaurant whatsapp */
+.wsbar{background:var(--wa);color:#fff;display:flex;justify-content:space-between;padding:10px 22px 4px;font-size:13px;font-weight:700}
+.wahead{background:var(--wa);color:#fff;display:flex;align-items:center;gap:10px;padding:8px 14px 12px}
+.wahead .av{width:38px;height:38px;border-radius:50%;background:#dfe5e7;display:grid;place-items:center;color:#54656f;font-weight:800;font-size:14px}
+.wahead b{font-size:15.5px}
+.wahead small{font-size:11.5px;opacity:.85;display:block}
+.chat{flex:1;overflow-y:auto;padding:14px 12px 8px;display:flex;flex-direction:column;gap:6px;background:var(--chat)}
+.day{align-self:center;background:#fff;color:#54656f;font-size:11.5px;padding:4px 10px;border-radius:8px;margin:4px 0}
+.msg{max-width:88%;min-width:90px;padding:7px 10px 18px;border-radius:10px;font-size:13.4px;line-height:1.45;position:relative;box-shadow:0 1px 1px rgba(0,0,0,.08);animation:pop .25s ease-out;white-space:pre-line}
+.msg.in{align-self:flex-start;background:#fff;border-top-left-radius:2px}
+.msg.out{align-self:flex-end;background:var(--me);border-top-right-radius:2px}
+.msg .t{position:absolute;right:8px;bottom:4px;font-size:10.5px;color:#667781}
+.empty{align-self:center;text-align:center;color:#54656f;font-size:12.5px;background:#fff8e6;border-radius:10px;padding:10px 12px;margin-top:30px;max-width:85%}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.chips{display:flex;gap:6px;padding:8px 10px;overflow-x:auto;background:#f0f2f5;border-top:1px solid #e2e5e9;flex:none}
+.chip{white-space:nowrap;background:#fff;border:1px solid #d6dbe1;color:var(--wa);font-weight:700;font-size:12.5px;padding:8px 12px;border-radius:18px}
+.chip.main{background:var(--wa2);border-color:var(--wa2);color:#fff}
+.chip:disabled{opacity:.4;cursor:default}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;font-size:13.5px;font-weight:600;padding:12px 18px;border-radius:14px;opacity:0;transition:.3s;z-index:60;max-width:92vw}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.toast b{color:var(--saf)}
+.why{max-width:1160px;margin:0 auto;padding:0 28px 30px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.why div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;font-size:13.5px;color:var(--ink2);line-height:1.5}
+.why b{display:block;color:var(--ink);font-size:14.5px;margin-bottom:2px}
+footer{text-align:center;font-size:12px;color:var(--mute);padding:0 0 30px}
+@media(max-width:900px){
+  .top{padding:12px 14px}.top p{display:none}.top h1{font-size:14.5px;white-space:nowrap}.top .badge{width:38px;height:38px;font-size:10px}.tab{padding:7px 9px;font-size:12px}.restart{display:none}.tabs{display:flex}
+  .intro{display:none}
+  .stage{grid-template-columns:1fr;padding:12px;gap:0}
+  .screen{height:calc(100vh - 200px);min-height:560px}
+  body[data-view=rest] .col.cust{display:none}
+  body[data-view=cust] .col.rest{display:none}
+  .why{grid-template-columns:1fr;padding:0 12px 24px}
+}
+</style>
+</head>
+<body data-view="cust">
+<div class="demo"><b>DEMO</b> · Online order page for Gul Khan Restaurant · sample prices · orders are simulated · built by AutoServe Tech</div>
+<div class="top">
+  <div class="badge">GUL<br>KHAN</div>
+  <div><h1>Gul Khan Restaurant</h1><p>Oud Metha, Dubai · Order page demo</p></div>
+  <div class="tabs"><button class="tab on" data-v="cust">Customer</button><button class="tab" data-v="rest">Restaurant WhatsApp</button></div>
+  <button class="restart" id="restart">↺ Restart demo</button>
+</div>
+
+<div class="intro">
+  <div><h2>Your menu as an order page. Orders land on your WhatsApp.</h2>
+  <p>Customers tap a link (from Instagram, Google or your WhatsApp status), add dishes, and send. You get a clear order with the exact total, no app commission.</p></div>
+</div>
+
+<div class="stage">
+  <div class="col cust">
+    <div class="cap">Customer's phone · order page</div>
+    <div class="phone"><div class="screen" id="cscreen">
+      <div class="sbar"><span class="clk">9:12</span><span>●●●● 5G ▮</span></div>
+      <div class="hero">
+        <div class="row"><div class="badge">GUL<br>KHAN</div><div><h3>Gul Khan Restaurant</h3><small>Authentic Peshawari · Oud Metha, Dubai</small></div></div>
+        <div class="meta"><span>⭐ 4.4 Google</span><span>🕚 11:30 AM – 12 AM</span><span>🛵 Free delivery*</span></div>
+      </div>
+      <div class="cats" id="cats"></div>
+      <div class="menu" id="menu"></div>
+      <div class="cartbar" id="cartbar"><span class="n" id="cn">0</span><span>View order</span><b id="ct">AED 0</b></div>
+      <div class="sheet" id="sheet"><div class="panel">
+        <h5>Your order <button id="close">×</button></h5>
+        <div id="lines" style="margin-top:8px"></div>
+        <div class="tot"><span>Total</span><span id="tot">AED 0</span></div>
+        <div class="seg" id="seg"><button class="on" data-m="Delivery">🛵 Delivery</button><button data-m="Pickup">🏃 Pickup</button></div>
+        <label class="f">Your name</label><input id="cname" value="Bilal">
+        <label class="f">Phone (WhatsApp)</label><input id="cphone" value="+971 50 123 4567">
+        <div id="addrBox">
+          <label class="f">Area</label>
+          <select id="carea"><option>Oud Metha</option><option>Karama</option><option>Bur Dubai</option><option>Al Jaddaf</option><option>Healthcare City</option></select>
+          <label class="f">Building / flat</label><input id="caddr" value="Al Attar Tower, Flat 1204">
+        </div>
+        <label class="f">Note for kitchen (optional)</label><input id="cnote" value="Less spicy please">
+        <button class="send" id="send"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/></svg>Send order on WhatsApp</button>
+        <div class="note">In the real page this opens WhatsApp with the order already written.</div>
+      </div></div>
+      <div class="done" id="done">
+        <div class="ok">✅</div>
+        <h5>Order sent!</h5>
+        <p>Gul Khan Restaurant has your order on WhatsApp. You'll get a confirmation there.</p>
+        <div class="st" id="dst"></div>
+        <button class="again" id="again">+ Start a new order</button>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="col rest">
+    <div class="cap">Restaurant's WhatsApp · Gul Khan</div>
+    <div class="phone"><div class="screen">
+      <div class="wsbar"><span class="clk">9:12</span><span>●●●● 5G ▮</span></div>
+      <div class="wahead"><div class="av" id="rav">B</div><div><b id="rname">New orders</b><small id="rsub">Orders from your order page appear here</small></div></div>
+      <div class="chat" id="chat"></div>
+      <div class="chips">
+        <button class="chip main" id="cConfirm" disabled>✅ Confirm · 35 min</button>
+        <button class="chip" id="cWay" disabled>🛵 Out for delivery</button>
+      </div>
+    </div></div>
+  </div>
+</div>
+
+<div class="why">
+  <div><b>✔ Exact bill, every time</b>Prices and totals are calculated by the page, so there are no billing mistakes.</div>
+  <div><b>✔ No app commission</b>Orders come straight to your WhatsApp instead of through a delivery app.</div>
+  <div><b>✔ Your menu, always up to date</b>Change a price or mark a dish "sold out" in one place.</div>
+</div>
+<footer>Demo by <b>AutoServe Tech</b> · Danish · WhatsApp +92 326 7760213</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function now(){var d=new Date(),h=d.getHours(),m=d.getMinutes();return ((h%12)||12)+':'+(m<10?'0':'')+m+' '+(h<12?'AM':'PM')}
+  var MENU=[
+    {c:'Karahi',items:[
+      {id:'k1',n:'Mutton Charsi Karahi (half)',d:'Peshawari style with tomato, cooked in mutton fat',p:65,e:'🍲',tag:'Popular'},
+      {id:'k2',n:'Chicken Charsi Karahi (half)',d:'Fresh chicken, tomato, green chilli',p:42,e:'🍗'},
+      {id:'k3',n:'Ranjha Gosht',d:'Slow-cooked mutton, house special',p:55,e:'🥘'}]},
+    {c:'Kebab & BBQ',items:[
+      {id:'b1',n:'Chapli Kabab (2 pcs)',d:'Peshawari minced beef patties',p:22,e:'🥙',tag:'Must try'},
+      {id:'b2',n:'Chapli Nalli Kabab',d:'Chapli kabab served with bone marrow',p:38,e:'🍖'},
+      {id:'b3',n:'Mixed BBQ Platter',d:'Tikka, seekh, malai boti · for 2–3',p:79,e:'🔥'}]},
+    {c:'Pulao',items:[
+      {id:'p1',n:'Nalli Pulao',d:'Rice cooked in mutton stock with nalli',p:45,e:'🍛'},
+      {id:'p2',n:'Bannu Beef Pulao',d:'Bannu style, tender beef pieces',p:39,e:'🍚'}]},
+    {c:'Naan',items:[
+      {id:'n1',n:'Garlic Naan',d:'Fresh from the tandoor',p:5,e:'🫓'},
+      {id:'n2',n:'Plain Naan',d:'Fresh from the tandoor',p:3,e:'🫓'}]},
+    {c:'Drinks',items:[
+      {id:'d1',n:'Doodh Patti Chai',d:'Strong Peshawari tea',p:6,e:'☕'},
+      {id:'d2',n:'Sweet Lassi',d:'Chilled yogurt drink',p:9,e:'🥛'}]}
+  ];
+  var ALL={};MENU.forEach(function(s){s.items.forEach(function(i){ALL[i.id]=i})});
+  var cart={},mode='Delivery',orderNo=1042,last=null;
+  function renderMenu(){
+    var cats=$('cats'),m=$('menu');cats.innerHTML='';m.innerHTML='';
+    MENU.forEach(function(s,k){
+      var b=document.createElement('button');b.textContent=s.c;if(k===0)b.className='on';b.onclick=function(){document.querySelectorAll('#cats button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');var h=document.getElementById('sec'+k);m.scrollTop=h.offsetTop-m.offsetTop-6};cats.appendChild(b);
+      var h=document.createElement('h4');h.id='sec'+k;h.textContent=s.c;m.appendChild(h);
+      s.items.forEach(function(i){var d=document.createElement('div');d.className='item';d.id='it-'+i.id;m.appendChild(d)});
+    });
+    MENU.forEach(function(s){s.items.forEach(renderItem)});
+  }
+  function renderItem(i){
+    var d=$('it-'+i.id),q=cart[i.id]||0;
+    d.innerHTML='<div class="pic">'+i.e+'</div><div class="info"><b>'+esc(i.n)+(i.tag?'<span class="tag">'+i.tag+'</span>':'')+'</b><p>'+esc(i.d)+'</p><span class="pr">AED '+i.p+'</span></div>'+
+      (q?'<div class="qty"><button data-dec="'+i.id+'">−</button><span>'+q+'</span><button data-inc="'+i.id+'">+</button></div>':'<button class="add" data-inc="'+i.id+'">Add</button>');
+  }
+  function totals(){var n=0,t=0;for(var k in cart){n+=cart[k];t+=cart[k]*ALL[k].p}return{n:n,t:t}}
+  function renderCart(){var x=totals();$('cn').textContent=x.n;$('ct').textContent='AED '+x.t;$('cartbar').classList.toggle('on',x.n>0)}
+  $('menu').addEventListener('click',function(e){
+    var a=e.target.closest('[data-inc]'),r=e.target.closest('[data-dec]');
+    if(a){var id=a.dataset.inc;cart[id]=(cart[id]||0)+1;renderItem(ALL[id]);renderCart()}
+    if(r){var id=r.dataset.dec;cart[id]--;if(cart[id]<=0)delete cart[id];renderItem(ALL[id]);renderCart()}
+  });
+  function openSheet(){var L=$('lines');L.innerHTML='';for(var k in cart){L.innerHTML+='<div class="line"><span>'+cart[k]+' × '+esc(ALL[k].n)+'</span><span>AED '+(cart[k]*ALL[k].p)+'</span></div>'}
+    $('tot').textContent='AED '+totals().t;$('sheet').classList.add('on')}
+  $('cartbar').addEventListener('click',openSheet);
+  $('close').addEventListener('click',function(){$('sheet').classList.remove('on')});
+  $('sheet').addEventListener('click',function(e){if(e.target.id==='sheet')$('sheet').classList.remove('on')});
+  $('seg').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;mode=b.dataset.m;document.querySelectorAll('#seg button').forEach(function(x){x.classList.toggle('on',x===b)});$('addrBox').style.display=mode==='Delivery'?'block':'none'});
+  var tt;function toast(h){var t=$('toast');t.innerHTML=h;t.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('on')},3000)}
+  var chat=$('chat');
+  function addMsg(cls,txt,html){var m=document.createElement('div');m.className='msg '+cls;if(html)m.innerHTML=txt;else m.textContent=txt;var t=document.createElement('span');t.className='t';t.textContent=now()+(cls==='out'?' ✓✓':'');m.appendChild(t);var e=chat.querySelector('.empty');if(e)e.remove();chat.appendChild(m);chat.scrollTop=chat.scrollHeight}
+  function resetChat(){chat.innerHTML='<div class="day">Today</div><div class="empty">📭 No new orders yet.<br>Place an order on the customer\'s phone and it will arrive here.</div>';$('rname').textContent='New orders';$('rsub').textContent='Orders from your order page appear here';$('rav').textContent='🛎';$('cConfirm').disabled=true;$('cWay').disabled=true}
+  $('send').addEventListener('click',function(){
+    var x=totals();if(!x.n)return;orderNo++;
+    var name=$('cname').value.trim()||'Customer',ph=$('cphone').value.trim();
+    var lines=[];for(var k in cart)lines.push(cart[k]+' × '+ALL[k].n+' — AED '+(cart[k]*ALL[k].p));
+    var txt='🛎️ NEW ORDER #GK-'+orderNo+'\n\n'+lines.join('\n')+'\n\n💰 Total: AED '+x.t+'\n'+(mode==='Delivery'?'🛵 Delivery: '+$('carea').value+', '+$('caddr').value:'🏃 Pickup at restaurant')+'\n👤 '+name+' · '+ph+($('cnote').value.trim()?'\n📝 '+$('cnote').value.trim():'');
+    last={no:orderNo,name:name,t:x.t,mode:mode};
+    $('sheet').classList.remove('on');
+    $('dst').innerHTML='<div><span>Order</span><b>#GK-'+orderNo+'</b></div><div><span>Total</span><b>AED '+x.t+'</b></div><div><span>Type</span><b>'+mode+'</b></div><div><span>Status</span><b id="dstat">Waiting for confirmation…</b></div>';
+    $('done').classList.add('on');
+    setTimeout(function(){$('rname').textContent=name;$('rsub').textContent=ph+' · via order page';$('rav').textContent=name[0].toUpperCase();addMsg('in',txt);$('cConfirm').disabled=false;toast('🛎️ New order <b>#GK-'+orderNo+'</b> on WhatsApp · AED '+x.t)},900);
+  });
+  $('cConfirm').addEventListener('click',function(){if(!last)return;addMsg('out','✅ Order #GK-'+last.no+' confirmed, '+last.name+'! Ready in about 35 minutes. JazakAllah for ordering from Gul Khan.');this.disabled=true;$('cWay').disabled=last.mode!=='Delivery';var s=$('dstat');if(s)s.textContent='Confirmed ✅ · ~35 min';toast('Customer got the confirmation on WhatsApp')});
+  $('cWay').addEventListener('click',function(){if(!last)return;addMsg('out','🛵 Your order #GK-'+last.no+' is on the way! Please pay AED '+last.t+' to the rider (cash or card).');this.disabled=true;var s=$('dstat');if(s)s.textContent='Out for delivery 🛵';toast('Customer told: order is on the way')});
+  function newOrder(){cart={};$('done').classList.remove('on');renderMenu();renderCart();$('menu').scrollTop=0}
+  $('again').addEventListener('click',newOrder);
+  function setView(v){document.body.dataset.view=v;document.querySelectorAll('.tab').forEach(function(t){t.classList.toggle('on',t.dataset.v===v)});window.scrollTo(0,0);if(v==='rest')chat.scrollTop=chat.scrollHeight}
+  document.querySelectorAll('.tab').forEach(function(t){t.addEventListener('click',function(){setView(t.dataset.v)})});
+  function clock(){var d=new Date(),h=d.getHours(),m=d.getMinutes();document.querySelectorAll('.clk').forEach(function(c){c.textContent=((h%12)||12)+':'+(m<10?'0':'')+m})}
+  function init(){newOrder();resetChat();last=null;clock()}
+  $('restart').addEventListener('click',init);
+  setInterval(clock,20000);
+  init();
+  var q=new URLSearchParams(location.search).get('view');if(q==='rest')setView('rest');
+})();
+</script>
+</body>
+</html>
